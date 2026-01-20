@@ -18,7 +18,7 @@ AI usage is a critical aspect of modern software development. We consider that a
 
 ### Asked to analyse AI tool usage
 Trigger when:
-- Receiving files from GitHib Copilot or Cursor telemetry exports
+- Receiving files from GitHub Copilot or Cursor telemetry exports
 
 **References:** `references/github-copilot-export-model.ndjson`, `references/cursor-export-model.csv`
 
