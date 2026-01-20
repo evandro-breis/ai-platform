@@ -1,0 +1,39 @@
+---
+name: check-ai-usage
+description: Use this tool to audit GitHub Copilot and Cursor activity. By analyzing exported telemetry files from these tools, you can compare individual usage patterns of Developer AI Agent strategy.
+---
+
+# AI Usage Check
+
+Check AI tool usage by analyzing exported telemetry files from GitHub Copilot and Cursor.
+
+## Overview
+
+AI usage is a critical aspect of modern software development. We consider that a user is using AI tools effectively when they:
+- Regularly use the AI tools to assist in coding tasks.
+- Use the tool more than 12 days per month.
+
+
+## When to Use This Skill
+
+### Asked to analyse AI tool usage
+Trigger when:
+- Receiving files from GitHib Copilot or Cursor telemetry exports
+
+**References:** `references/github-copilot-export-model.ndjson`, `references/cursor-export-model.csv`
+
+## AI tool usage Protocol
+
+### Response Pattern
+READ THE FILES → UNDERSTAND → VERIFY CONSISTENCY → RESPOND
+
+### Process
+1. Get files from GitHub Copilot or Cursor
+2. Analyse the frenquency of usage for each user
+3. Compare against the threshold of 12 days per month
+4. Make sure to verify if the users with low usage and no usage at all are new joiners. We consider new joiners as those who have joined within the last month. To check this, a "License Activation Date" may be provided in a csv file with all users. Ask for the file if it was not provided. The complete list of users will be on csv provided, so you can check all users, not only who is using the tools
+5. Create only one report summarizing findings by CTO. Highlight users who meet or exceed the threshold with green color, who is using less than expected with yellow color, and who is not using at all with red color
+
+## Bottom Line
+1. Do not create a report for each user. Create only one report summarizing findings.
+2. Financial information about the users should not be included in the report.
