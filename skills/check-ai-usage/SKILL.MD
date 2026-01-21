@@ -20,7 +20,7 @@ AI usage is a critical aspect of modern software development. We consider that a
 Trigger when:
 - Receiving files from GitHub Copilot or Cursor telemetry exports
 
-**References:** `references/github-copilot-export-model.ndjson`, `references/cursor-export-model.csv`
+**References:** `references/github-copilot-export-model.ndjson`, `references/cursor-export-model.csv`, `references/user-list.csv`, `references/layout-reference.html`
 
 ## AI tool usage Protocol
 
@@ -32,7 +32,8 @@ READ THE FILES → UNDERSTAND → VERIFY CONSISTENCY → RESPOND
 2. Analyse the frequency of usage for each user
 3. Compare against the threshold of 12 days per month
 4. Make sure to verify if the users with low usage and no usage at all are new joiners. We consider new joiners as those who have joined within the last month. To check this, a "License Activation Date" may be provided in a csv file with all users. Ask for the file if it was not provided. The complete list of users will be on csv provided, so you can check all users, not only who is using the tools
-5. Create only one report summarizing findings by CTO. Highlight users who meet or exceed the threshold with green color, who is using less than expected with yellow color, and who is not using at all with red color
+5. Create only one report summarizing findings by CTO in html format. Highlight users who meet or exceed the threshold with green color, who is using less than expected with yellow color, and who is not using at all with red color
+6. Use the provided layout reference html to format the report.
 
 ## Bottom Line
 1. Do not create a report for each user. Create only one report summarizing findings.

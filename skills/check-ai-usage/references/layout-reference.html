@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout Reference - Two Column Card Layout</title>
+    
+    <!-- External CSS - Replace with your own stylesheet -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* CSS Variables - From actual source */
+        :root {
+            /* NSTech colors */
+            --primary: #d34010;
+            --primary-light: #f05a33;
+            --primary-dark: #b52900;
+            --primary-transparent: rgba(211, 64, 16, 0.1);
+            --nstech-blue: #000032;
+            --nstech-blue-light: #000032;
+            --nstech-blue-dark: #000032;
+            --nstech-gray: #464749;
+            --copilot-color: #3d3d61;
+            --copilot-color-dark: #2c2c4a;
+
+            /* Gray shades */
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #adb5bd;
+            --gray-500: #6c757d;
+            --gray-600: #495057;
+            --gray-700: #343a40;
+            --gray-800: #212529;
+            --gray-900: #121416;
+
+            /* Support colors */
+            --success: #198754;
+            --info: #0a7a99;
+            --warning: #cc9a06;
+            --danger: #cf2b38;
+
+            /* Spacings */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-xxl: 3rem;
+
+            /* Fonts */
+            --font-family-sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-family-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+            /* Font sizes */
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-md: 1rem;
+            --font-size-lg: 1.25rem;
+            --font-size-xl: 1.5rem;
+            --font-size-xxl: 2rem;
+            --font-size-xxxl: 3rem;
+
+            /* Borders */
+            --border-radius-sm: 0.25rem;
+            --border-radius-md: 0.5rem;
+            --border-radius-lg: 1rem;
+
+            /* Shadows */
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+
+            /* Transitions */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        /* Reset and Basic Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family-sans);
+            font-size: var(--font-size-md);
+            line-height: 1.6;
+            color: var(--gray-800);
+            background-color: var(--gray-100);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            margin-bottom: var(--spacing-md);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 { font-size: var(--font-size-xxxl); }
+        h2 { font-size: var(--font-size-xxl); }
+        h3 { font-size: var(--font-size-xl); }
+        h4 { font-size: var(--font-size-lg); }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Layout */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        section {
+            padding: var(--spacing-xxl) 0;
+        }
+
+        .section-light {
+            background-color: var(--gray-100);
+            color: var(--gray-800);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            padding-bottom: var(--spacing-md);
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .section-intro {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto var(--spacing-xl);
+            font-size: var(--font-size-lg);
+        }
+
+        /* Skip Link for Accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary);
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.3s;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Header and Navigation */
+        header {
+            background-color: white;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: var(--spacing-md) 0;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .logo i {
+            font-size: var(--font-size-xl);
+            color: var(--primary);
+        }
+
+        .logo h1 {
+            font-size: var(--font-size-lg);
+            margin-bottom: 0;
+        }
+
+        /* Navigation */
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: var(--spacing-lg);
+            margin-bottom: 0;
+            padding-left: 0;
+        }
+
+        nav a {
+            font-weight: 600;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius-sm);
+            transition: background-color var(--transition-fast);
+        }
+
+        nav a:hover {
+            background-color: var(--primary-transparent);
+            text-decoration: none;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: var(--font-size-xl);
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Two Column Layout */
+        .content-columns {
+            display: flex;
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            align-items: stretch;
+        }
+
+        .column {
+            flex: 1 1 50%;
+            max-width: 50%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Card Styles */
+        .ai-path-card {
+            background-color: white;
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 0;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--gray-300);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            gap: var(--spacing-md);
+        }
+
+        .path-title {
+            margin: 0;
+            color: var(--gray-900);
+            font-size: var(--font-size-xl);
+            text-align: center;
+        }
+
+        .card-logo-container {
+            text-align: center;
+            height: 48px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-logo-image {
+            max-height: 100%;
+            width: auto;
+            display: inline-block;
+            object-fit: contain;
+        }
+
+        .criteria {
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin: 0;
+            font-size: var(--font-size-lg);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+        }
+
+        .criteria i {
+            margin: 0 var(--spacing-xs);
+        }
+
+        .card-description {
+            margin: 0;
+            flex-grow: 0;
+            font-size: var(--font-size-md);
+            line-height: 1.5;
+        }
+
+        /* Code Animation Placeholder */
+        .code-animation {
+            background-color: var(--gray-900);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            margin: 0;
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-sm);
+            color: var(--gray-200);
+            position: relative;
+            overflow: hidden;
+            height: 200px;
+            min-height: 200px;
+        }
+
+        .code-animation-lg {
+            height: 240px;
+            min-height: 240px;
+        }
+
+        /* Tool Link */
+        .tool-link {
+            color: var(--primary);
+            font-weight: 500;
+            cursor: pointer;
+            display: block;
+            text-align: center;
+            margin: 0;
+            padding: var(--spacing-sm) 0;
+        }
+
+        .tool-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Path Steps */
+        .path-steps {
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .section-header {
+            margin: 0;
+            color: var(--gray-800);
+            font-size: var(--font-size-md);
+            text-align: center;
+            padding-bottom: var(--spacing-xs);
+            border-bottom: 1px solid var(--gray-300);
+            font-weight: 600;
+        }
+
+        .btn {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            text-align: left;
+            padding: var(--spacing-sm) var(--spacing-md);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color var(--transition-fast),
+                transform var(--transition-fast), box-shadow var(--transition-fast);
+            border: none;
+            border-radius: var(--border-radius-md);
+        }
+
+        .btn:hover {
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Cursor (Primary) Button */
+        .ai-path-card[data-path="cursor"] .btn {
+            background-color: var(--primary);
+        }
+
+        .ai-path-card[data-path="cursor"] .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Copilot Button */
+        .ai-path-card[data-path="copilot"] .btn {
+            background-color: var(--copilot-color);
+        }
+
+        .ai-path-card[data-path="copilot"] .btn:hover {
+            background-color: var(--copilot-color-dark);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #0d5230;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px dashed var(--gray-300);
+            margin: var(--spacing-md) 0;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--gray-900);
+            color: var(--gray-300);
+            padding: var(--spacing-xxl) 0 var(--spacing-md);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: var(--spacing-xl);
+            padding-bottom: var(--spacing-xl);
+            margin-top: var(--spacing-lg);
+            border-top: 1px solid var(--gray-300);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 992px) {
+            .content-columns {
+                flex-direction: column;
+            }
+
+            .content-columns .column {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .section-title {
+                font-size: var(--font-size-xl);
+            }
+
+            .section-intro {
+                font-size: var(--font-size-md);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header -->
+    <header role="banner">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-brain" aria-hidden="true"></i>
+                <h1>Your Site Title</h1>
+            </div>
+            <nav role="navigation" aria-label="Main Navigation">
+                <ul>
+                    <li><a href="#section1">Section 1</a></li>
+                    <li><a href="#section2">Section 2</a></li>
+                    <li><a href="#section3">Section 3</a></li>
+                </ul>
+            </nav>
+            <div class="mobile-menu-btn" aria-label="Open mobile menu" role="button" tabindex="0">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main role="main" id="main-content">
+        <section class="section-light">
+            <div class="container">
+                <h2 class="section-title">Main Section Title</h2>
+                <p class="section-intro">
+                    Introduction text describing the content below. This provides context for the two-column card layout.
+                </p>
+
+                <!-- Two Column Card Layout -->
+                <div class="content-columns">
+                    
+                    <!-- Left Column Card - Cursor Style (Primary Color) -->
+                    <div class="column">
+                        <div class="ai-path-card" data-path="cursor" role="region" aria-labelledby="card1-title">
+                            <h3 class="path-title" id="card1-title">1. First Card Title</h3>
+                            
+                            <div class="card-logo-container">
+                                <img src="logo1.png" alt="Logo 1" class="card-logo-image">
+                            </div>
+                            
+                            <h3 class="criteria">
+                                <i class="fab fa-react" aria-hidden="true"></i>
+                                <i class="fab fa-node-js" aria-hidden="true"></i>
+                                <i class="fab fa-python" aria-hidden="true"></i>
+                                <span>Technology Focus</span>
+                            </h3>
+                            
+                            <p class="card-description">
+                                Card description text. You can include <strong>bold text</strong> and other formatting.
+                            </p>
+
+                            <!-- Code Animation Placeholder -->
+                            <div class="code-animation code-animation-lg" aria-hidden="true">
+                                Code animation or visual element placeholder
+                            </div>
+
+                            <a class="tool-link" href="https://example.com" target="_blank" rel="noopener noreferrer">
+                                <span>External Link</span>
+                                <i class="fas fa-external-link-alt fa-xs" aria-hidden="true"></i>
+                            </a>
+
+                            <!-- Card Steps/Content -->
+                            <div class="path-steps">
+                                <h4 class="section-header">Section 1 - First Group</h4>
+                                <a href="#" class="btn">Step 1: First Action</a>
+                                <a href="#" class="btn">Step 2: Second Action</a>
+                                <a href="#" class="btn">Step 3: Third Action</a>
+                                <a href="#" class="btn">Step 4: Fourth Action</a>
+                                <a href="#" class="btn">Step 5: Fifth Action</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 2 - Second Group</h4>
+                                <a href="#" class="btn">Step 1: Another Action</a>
+                                <a href="#" class="btn">Step 2: More Content</a>
+                                <a href="#" class="btn">Step 3: Additional Step</a>
+                                <a href="#" class="btn">Step 4: Another Step</a>
+                                <a href="#" class="btn">Step 5: Final Step</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 3 - Third Group</h4>
+                                <a href="#" class="btn">Step 1: First Item</a>
+                                <a href="#" class="btn">Step 2: Second Item</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 4 - Fourth Group</h4>
+                                <a href="#" class="btn">Step 1: Configuration</a>
+                                <a href="#" class="btn">Step 2: Settings</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 5 - Fifth Group</h4>
+                                <a href="#" class="btn">List of Best Practices</a>
+                                
+                                <hr>
+                                
+                                <a href="#" class="btn btn-success">View Completion Status</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column Card - Copilot Style -->
+                    <div class="column">
+                        <div class="ai-path-card" data-path="copilot" role="region" aria-labelledby="card2-title">
+                            <h3 class="path-title" id="card2-title">2. Second Card Title</h3>
+                            
+                            <div class="card-logo-container">
+                                <img src="logo2.png" alt="Logo 2" class="card-logo-image">
+                            </div>
+                            
+                            <h3 class="criteria">
+                                <i class="fab fa-windows" aria-hidden="true"></i>
+                                <i class="fab fa-java" aria-hidden="true"></i>
+                                <i class="fab fa-js" aria-hidden="true"></i>
+                                <span>Multi-Platform Support</span>
+                            </h3>
+                            
+                            <p class="card-description">
+                                Another card description. Describe the content or purpose of this card.
+                            </p>
+
+                            <!-- Code Animation Placeholder -->
+                            <div class="code-animation code-animation-lg" aria-hidden="true">
+                                Another code animation placeholder
+                            </div>
+
+                            <a class="tool-link" href="https://example.com" target="_blank" rel="noopener noreferrer">
+                                <span>Another External Link</span>
+                                <i class="fas fa-external-link-alt fa-xs" aria-hidden="true"></i>
+                            </a>
+
+                            <!-- Card Steps/Content -->
+                            <div class="path-steps">
+                                <h4 class="section-header">Section 1 - First Group</h4>
+                                <a href="#" class="btn">Step 1: First Action</a>
+                                <a href="#" class="btn">Step 2: Second Action</a>
+                                <a href="#" class="btn">Step 3: Third Action</a>
+                                <a href="#" class="btn">Step 4: Fourth Action</a>
+                                <a href="#" class="btn">Step 5: Fifth Action</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 2 - Second Group</h4>
+                                <a href="#" class="btn">Step 1: Another Action</a>
+                                <a href="#" class="btn">Step 2: More Content</a>
+                                <a href="#" class="btn">Step 3: Additional Step</a>
+                                <a href="#" class="btn">Step 4: Another Step</a>
+                                <a href="#" class="btn">Step 5: Final Step</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 3 - Third Group</h4>
+                                <a href="#" class="btn">Step 1: First Item</a>
+                                <a href="#" class="btn">Step 2: Second Item</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 4 - Fourth Group</h4>
+                                <a href="#" class="btn">Step 1: Configuration</a>
+                                <a href="#" class="btn">Step 2: Settings</a>
+                                
+                                <hr>
+                                
+                                <h4 class="section-header">Section 5 - Fifth Group</h4>
+                                <a href="#" class="btn">List of Best Practices</a>
+                                
+                                <hr>
+                                
+                                <a href="#" class="btn btn-success">View Completion Status</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2026 Your Company Name. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
