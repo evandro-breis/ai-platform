@@ -1,0 +1,171 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import { getAllArtifacts, TYPE_LABEL } from '../../lib/artifacts';
+import { categories } from '../../lib/categories';
+import { tools } from '../../lib/tools';
+import ArtifactCard from '../../components/ArtifactCard.astro';
+
+const artifacts = await getAllArtifacts();
+const packages = await getCollection('packages');
+
+const usedCategorySlugs = new Set(artifacts.flatMap((a) => a.categories));
+const catOptions = categories.filter((c) => usedCategorySlugs.has(c.slug));
+const usedToolSlugs = new Set(artifacts.flatMap((a) => a.tools));
+const toolOptions = tools.filter((t) => usedToolSlugs.has(t.slug));
+const pkgOptions = packages.map((p) => ({
+  slug: p.id.split('/')[0],
+  title: p.data.title,
+}));
+const types = ['agent', 'skill', 'rule'] as const;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Catálogo',
+    description: 'Explore, filtre e busque todos os artefatos de IA da nstech.',
+  }}
+>
+  <p>
+    {artifacts.length} artefatos. Filtre por tipo, categoria ou pacote — ou busque por texto.
+    (A busca global, no topo, procura dentro do conteúdo de cada artefato.)
+  </p>
+
+  <div class="nst-filterbar" id="filterbar">
+    <div class="nst-filter-group">
+      <label>Tipo</label>
+      <div class="nst-segmented" id="type-filter">
+        <button class="nst-chip-btn" data-type="all" aria-pressed="true">Todos</button>
+        {
+          types.map((t) => (
+            <button class="nst-chip-btn" data-type={t} aria-pressed="false">
+              {TYPE_LABEL[t]}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="nst-filter-group">
+      <label for="category-filter">Categoria</label>
+      <select id="category-filter">
+        <option value="">Todas</option>
+        {catOptions.map((c) => <option value={c.slug}>{c.label}</option>)}
+      </select>
+    </div>
+
+    <div class="nst-filter-group">
+      <label for="tool-filter">Ferramenta</label>
+      <select id="tool-filter">
+        <option value="">Todas</option>
+        {toolOptions.map((t) => <option value={t.slug}>{t.label}</option>)}
+      </select>
+    </div>
+
+    <div class="nst-filter-group">
+      <label for="package-filter">Pacote</label>
+      <select id="package-filter">
+        <option value="">Todos</option>
+        {pkgOptions.map((p) => <option value={p.slug}>{p.title}</option>)}
+      </select>
+    </div>
+
+    <div class="nst-filter-group" style="flex:1;">
+      <label for="search-filter">Buscar</label>
+      <input
+        type="search"
+        id="search-filter"
+        placeholder="nome, descrição, tag…"
+        autocomplete="off"
+      />
+    </div>
+  </div>
+
+  <p class="nst-result-count" id="result-count"></p>
+
+  <div class="nst-grid" id="catalog-grid">
+    {artifacts.map((a) => <ArtifactCard artifact={a} />)}
+  </div>
+
+  <p class="nst-empty is-hidden" id="empty-state">
+    Nenhum artefato corresponde aos filtros selecionados.
+  </p>
+</StarlightPage>
+
+<script>
+  const grid = document.getElementById('catalog-grid');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#catalog-grid .nst-card'));
+  const typeButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('#type-filter .nst-chip-btn'),
+  );
+  const categorySel = document.getElementById('category-filter') as HTMLSelectElement;
+  const toolSel = document.getElementById('tool-filter') as HTMLSelectElement;
+  const packageSel = document.getElementById('package-filter') as HTMLSelectElement;
+  const search = document.getElementById('search-filter') as HTMLInputElement;
+  const countEl = document.getElementById('result-count')!;
+  const emptyEl = document.getElementById('empty-state')!;
+
+  const state = { type: 'all', category: '', tool: '', package: '', text: '' };
+
+  // pré-seleção via querystring (?category=... / ?tool=... vindo dos badges)
+  const params = new URLSearchParams(location.search);
+  if (params.get('category')) {
+    state.category = params.get('category')!;
+    categorySel.value = state.category;
+  }
+  if (params.get('tool')) {
+    state.tool = params.get('tool')!;
+    toolSel.value = state.tool;
+  }
+  if (params.get('package')) {
+    state.package = params.get('package')!;
+    packageSel.value = state.package;
+  }
+
+  function apply() {
+    let visible = 0;
+    for (const card of cards) {
+      const cats = (card.dataset.categories ?? '').split(' ');
+      const tls = (card.dataset.tools ?? '').split(' ');
+      const ok =
+        (state.type === 'all' || card.dataset.type === state.type) &&
+        (state.category === '' || cats.includes(state.category)) &&
+        (state.tool === '' || tls.includes(state.tool)) &&
+        (state.package === '' || card.dataset.package === state.package) &&
+        (state.text === '' || (card.dataset.text ?? '').includes(state.text));
+      card.classList.toggle('is-hidden', !ok);
+      if (ok) visible++;
+    }
+    countEl.textContent = `${visible} de ${cards.length} artefatos`;
+    emptyEl.classList.toggle('is-hidden', visible !== 0);
+    grid!.classList.toggle('is-hidden', visible === 0);
+  }
+
+  typeButtons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      state.type = btn.dataset.type ?? 'all';
+      typeButtons.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b === btn)),
+      );
+      apply();
+    }),
+  );
+  categorySel.addEventListener('change', () => {
+    state.category = categorySel.value;
+    apply();
+  });
+  toolSel.addEventListener('change', () => {
+    state.tool = toolSel.value;
+    apply();
+  });
+  packageSel.addEventListener('change', () => {
+    state.package = packageSel.value;
+    apply();
+  });
+  search.addEventListener('input', () => {
+    state.text = search.value.trim().toLowerCase();
+    apply();
+  });
+
+  apply();
+</script>

@@ -1,0 +1,65 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getAllArtifacts, resolveMember, TYPE_LABEL } from '../../lib/artifacts';
+import CategoryBadge from '../../components/CategoryBadge.astro';
+import ToolBadge from '../../components/ToolBadge.astro';
+
+export async function getStaticPaths() {
+  const packages = await getCollection('packages');
+  return packages.map((pkg) => ({
+    params: { slug: pkg.id.split('/')[0] },
+    props: { pkg },
+  }));
+}
+
+interface Props {
+  pkg: CollectionEntry<'packages'>;
+}
+
+const { pkg } = Astro.props;
+const { Content } = await render(pkg);
+const artifacts = await getAllArtifacts();
+const members = pkg.data.members
+  .map((ref) => resolveMember(ref, artifacts))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: pkg.data.title,
+    description: pkg.data.description,
+  }}
+>
+  <div class="nst-meta">
+    <span class="nst-type nst-type--package">Package</span>
+    {pkg.data.categories.map((c) => <CategoryBadge slug={c} link />)}
+    {pkg.data.tools.map((t) => <ToolBadge slug={t} link />)}
+    {pkg.data.version && <span class="nst-meta__owner">v{pkg.data.version}</span>}
+    {
+      pkg.data.owner && (
+        <span class="nst-meta__owner">
+          Responsável: <strong>{pkg.data.owner}</strong>
+        </span>
+      )
+    }
+  </div>
+
+  <h2 class="nst-section-title">Artefatos do pacote</h2>
+  <div class="nst-grid">
+    {
+      members.map((m) => (
+        <a class="nst-card" href={m.url}>
+          <div class="nst-card__head">
+            <span class={`nst-type nst-type--${m.type}`}>{TYPE_LABEL[m.type]}</span>
+          </div>
+          <h3 class="nst-card__title">{m.title}</h3>
+          <p class="nst-card__desc">{m.description}</p>
+        </a>
+      ))
+    }
+  </div>
+
+  <h2 class="nst-section-title">Sobre o pacote</h2>
+  <Content />
+</StarlightPage>

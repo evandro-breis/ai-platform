@@ -1,0 +1,49 @@
+---
+import type { Artifact } from '../lib/artifacts';
+import { TYPE_LABEL } from '../lib/artifacts';
+import CategoryBadge from './CategoryBadge.astro';
+import ToolBadge from './ToolBadge.astro';
+
+interface Props {
+  artifact: Artifact;
+}
+
+const { artifact } = Astro.props;
+const searchText = [
+  artifact.title,
+  artifact.description,
+  artifact.categories.join(' '),
+  artifact.tools.join(' '),
+  artifact.tags.join(' '),
+  artifact.package ?? '',
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<a
+  class="nst-card"
+  href={artifact.url}
+  data-type={artifact.type}
+  data-categories={artifact.categories.join(' ')}
+  data-tools={artifact.tools.join(' ')}
+  data-package={artifact.package ?? ''}
+  data-text={searchText}
+>
+  <div class="nst-card__head">
+    <span class={`nst-type nst-type--${artifact.type}`}>{TYPE_LABEL[artifact.type]}</span>
+    {
+      artifact.status !== 'active' && (
+        <span class={`nst-status nst-status--${artifact.status}`}>{artifact.status}</span>
+      )
+    }
+  </div>
+
+  <h3 class="nst-card__title">{artifact.title}</h3>
+  <p class="nst-card__desc">{artifact.description}</p>
+
+  <div class="nst-card__foot">
+    {artifact.categories.map((c) => <CategoryBadge slug={c} />)}
+    {artifact.tools.map((t) => <ToolBadge slug={t} />)}
+  </div>
+</a>

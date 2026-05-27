@@ -1,0 +1,58 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { render } from 'astro:content';
+import { getAllArtifacts, TYPE_LABEL, type Artifact } from '../../lib/artifacts';
+import CategoryBadge from '../../components/CategoryBadge.astro';
+import ToolBadge from '../../components/ToolBadge.astro';
+import { withBase } from '../../lib/href';
+
+export async function getStaticPaths() {
+  const artifacts = await getAllArtifacts();
+  return artifacts.map((artifact) => ({
+    params: { slug: `${artifact.type}/${artifact.slug}` },
+    props: { artifact },
+  }));
+}
+
+interface Props {
+  artifact: Artifact;
+}
+
+const { artifact } = Astro.props;
+const { Content } = await render(artifact.entry);
+const pkgSlug = artifact.package;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: artifact.title,
+    description: artifact.description,
+  }}
+>
+  <div class="nst-meta">
+    <span class={`nst-type nst-type--${artifact.type}`}>{TYPE_LABEL[artifact.type]}</span>
+    {artifact.categories.map((c) => <CategoryBadge slug={c} link />)}
+    {artifact.tools.map((t) => <ToolBadge slug={t} link />)}
+    {
+      artifact.status !== 'active' && (
+        <span class={`nst-status nst-status--${artifact.status}`}>{artifact.status}</span>
+      )
+    }
+    {
+      pkgSlug && (
+        <span class="nst-meta__owner">
+          Pacote: <a href={withBase(`/packages/${pkgSlug}/`)}>{pkgSlug}</a>
+        </span>
+      )
+    }
+    {
+      artifact.owner && (
+        <span class="nst-meta__owner">
+          Responsável: <strong>{artifact.owner}</strong>
+        </span>
+      )
+    }
+  </div>
+
+  <Content />
+</StarlightPage>

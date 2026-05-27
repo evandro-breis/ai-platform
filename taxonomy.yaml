@@ -1,0 +1,72 @@
+# Taxonomia central de categorias da nstech AI Platform.
+# Cada categoria é referenciada por seu `slug` no frontmatter dos artefatos (campo `categories`)
+# e nos manifestos de pacote. label/color/icon alimentam os badges e filtros do site.
+categories:
+  - slug: database
+    label: Banco de Dados
+    color: "#3DA4FF"
+    icon: database
+    description: Modelagem, queries, migrações e operação de bancos de dados.
+
+  - slug: productivity
+    label: Produtividade
+    color: "#FF6A00"
+    icon: rocket
+    description: Fluxos de trabalho, automações e ganho de eficiência do time.
+
+  - slug: security
+    label: Segurança
+    color: "#FF3B5C"
+    icon: shield
+    description: Revisão de segurança, hardening, segredos e conformidade.
+
+  - slug: devops
+    label: DevOps
+    color: "#9B6BFF"
+    icon: settings
+    description: CI/CD, infraestrutura, automação de deploy e operação.
+
+  - slug: observability
+    label: Observabilidade
+    color: "#28C76F"
+    icon: activity
+    description: Métricas, logs, traces e análise de uso.
+
+  - slug: quality
+    label: Qualidade
+    color: "#FFB020"
+    icon: check-circle
+    description: Testes, revisão de código e padrões de engenharia.
+
+  - slug: documentation
+    label: Documentação
+    color: "#5FD0E0"
+    icon: book
+    description: Geração, sumarização e curadoria de documentos.
+
+  - slug: notion
+    label: Notion
+    color: "#E0E0E0"
+    icon: layout
+    description: Gestão de trabalho e conhecimento no Notion.
+
+# Ferramentas-alvo: a qual ambiente de IA o artefato/pacote se destina (eixo ortogonal às categorias).
+# Referenciadas pelo slug no frontmatter (campo `tools`). label/color/icon alimentam badges e filtro do site.
+tools:
+  - slug: claude
+    label: Claude
+    color: "#D97757"
+    icon: sparkles
+    description: Claude / Claude Code — assistentes e CLI da Anthropic.
+
+  - slug: copilot
+    label: GitHub Copilot
+    color: "#6E7681"
+    icon: github
+    description: GitHub Copilot — assistente de código integrado ao GitHub/IDEs.
+
+  - slug: cursor
+    label: Cursor
+    color: "#4C8DFF"
+    icon: terminal
+    description: Cursor — editor de código com IA integrada.

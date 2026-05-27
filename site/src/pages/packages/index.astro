@@ -1,0 +1,25 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import PackageCard from '../../components/PackageCard.astro';
+
+const packages = (await getCollection('packages')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title, 'pt-BR'),
+);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Pacotes',
+    description: 'Bundles coesos de artefatos que resolvem um fluxo de ponta a ponta.',
+  }}
+>
+  <p>
+    Um <strong>pacote</strong> reúne artefatos que trabalham juntos — e pode misturar
+    <strong>skills e agents</strong> no mesmo bundle. A categorização também existe no nível do pacote.
+  </p>
+
+  <div class="nst-grid">
+    {packages.map((pkg) => <PackageCard pkg={pkg} />)}
+  </div>
+</StarlightPage>

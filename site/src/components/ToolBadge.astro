@@ -1,0 +1,24 @@
+---
+import { getTool } from '../lib/tools';
+import { withBase } from '../lib/href';
+
+interface Props {
+  slug: string;
+  /** quando true, vira link para o catálogo filtrado por essa ferramenta */
+  link?: boolean;
+}
+
+const { slug, link = false } = Astro.props;
+const tool = getTool(slug);
+const href = withBase(`/catalog/?tool=${encodeURIComponent(slug)}`);
+const Tag = link ? 'a' : 'span';
+---
+
+<Tag
+  class="nst-badge nst-badge--tool"
+  style={`--nst-badge-color: ${tool.color}`}
+  {...link ? { href } : {}}
+  title={tool.description}
+>
+  {tool.label}
+</Tag>

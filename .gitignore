@@ -166,3 +166,10 @@ checkpoints/
 *.p12
 secrets.json
 credentials.json
+
+# Astro site (site/) — cache/tipos gerados
+site/.astro/
+
+# Re-inclui o código-fonte do site: a regra genérica `lib/` acima (artefatos de
+# build Python) casava com site/src/lib/, escondendo arquivos essenciais do site.
+!site/src/lib/

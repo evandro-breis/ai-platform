@@ -1,6 +1,13 @@
 ---
+title: Check AI Usage
 name: check-ai-usage
-description: Use this tool to audit GitHub Copilot and Cursor activity. By analyzing exported telemetry files from these tools, you can compare individual usage patterns of Developer AI Agent strategy.
+description: Audita a atividade do GitHub Copilot e do Cursor a partir de arquivos de telemetria exportados, comparando o padrão de uso individual com a estratégia de AI para desenvolvedores.
+type: skill
+categories: [observability, productivity]
+tools: [claude]
+owner: platform-team
+status: active
+tags: [copilot, cursor, telemetry, adoption]
 ---
 
 # AI Usage Check

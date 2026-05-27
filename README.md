@@ -58,30 +58,64 @@ If you’re unsure where something belongs, ask:
 
 ## Repository Structure
 
+Artifacts are plain Markdown files organized into **typed folders** (classification) and enriched with
+**frontmatter metadata** (categorization). Related artifacts can be grouped into **packages**.
+
 ```text
 ai-platform/
   README.md
+  taxonomy.yaml                 # canonical categories (slug, label, color, icon)
 
-  agents/
-		platform-architect/
-			platform-architect.md
-		customer-support/
-			customer-support.md
-		security-reviewer/
-			security-reviewer.md
-  skills/
-		summarize-document/
-			summarize-document.md
-			summarize-document-input.csv
-			summarize-document-template.html
-		create-jira-ticket/
-			create-jira-ticket-input.json
-			create-jira-ticket-output-example.json
-			create-jira-ticket.md
-		analyze-logs/
-			analyze-logs.json
-			analyze-logs.md
+  agents/                       # "who the AI is" — one folder per agent
+    platform-architect/platform-architect.md
+    security-reviewer/security-reviewer.md
+    notion-orchestrator/notion-orchestrator.md
+  skills/                       # "what the AI can do" — one folder per skill
+    check-ai-usage/check-ai-usage.md
+    summarize-document/summarize-document.md
+    notion-create-task/notion-create-task.md
+    notion-weekly-report/notion-weekly-report.md
+  rules/                        # engineering rules reviewers enforce
+    dotnet-naming/dotnet-naming.md
+    secure-coding/secure-coding.md
+  packages/                     # cohesive bundles (may mix skills + agents)
+    notion-work-management/package.md   # manifest listing members
 
   docs/
     contribution.md
     governance.md
+
+  site/                         # Astro + Starlight documentation site (browse/search/filter)
+```
+
+### Metadata (frontmatter)
+
+Every artifact carries frontmatter so it shows up correctly in the catalog (categories, filters, search):
+
+```yaml
+---
+title: Check AI Usage
+description: One clear sentence about what it does.   # required
+categories: [observability, productivity]            # domain — slugs from taxonomy.yaml
+tools: [claude]                                       # target tool — slugs from taxonomy.yaml (optional)
+owner: platform-team
+status: active                                        # active | draft | deprecated
+tags: [copilot, telemetry]
+package: notion-work-management                       # optional, if part of a package
+---
+```
+
+The **type** (agent / skill / rule) is inferred from the folder. **Categories** must use slugs defined in
+`taxonomy.yaml`. A **package** manifest (`packages/<slug>/package.md`) lists members by `type/slug` reference.
+
+### Documentation site
+
+A Starlight (Astro) site in `site/` reads these Markdown files directly and provides a branded,
+searchable, filterable catalog. To run it locally:
+
+```bash
+cd site
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static build into site/dist (validates all frontmatter)
+```

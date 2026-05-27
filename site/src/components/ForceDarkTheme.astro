@@ -1,0 +1,7 @@
+---
+// Override do ThemeProvider do Starlight: força o tema escuro (sem alternância).
+// Substitui o script padrão que lê localStorage/preferência do sistema.
+---
+<script is:inline>
+  document.documentElement.dataset.theme = 'dark';
+</script>

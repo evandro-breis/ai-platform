@@ -1,0 +1,92 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import { getAllArtifacts } from '../lib/artifacts';
+import { categories } from '../lib/categories';
+import CategoryBadge from '../components/CategoryBadge.astro';
+import PackageCard from '../components/PackageCard.astro';
+import { withBase } from '../lib/href';
+
+const artifacts = await getAllArtifacts();
+const packages = await getCollection('packages');
+
+const counts = {
+  agent: artifacts.filter((a) => a.type === 'agent').length,
+  skill: artifacts.filter((a) => a.type === 'skill').length,
+  rule: artifacts.filter((a) => a.type === 'rule').length,
+  package: packages.length,
+};
+
+// categorias com pelo menos um artefato, ordenadas por uso
+const usage = new Map<string, number>();
+for (const a of artifacts) for (const c of a.categories) usage.set(c, (usage.get(c) ?? 0) + 1);
+const activeCategories = categories
+  .filter((c) => usage.has(c.slug))
+  .sort((a, b) => (usage.get(b.slug) ?? 0) - (usage.get(a.slug) ?? 0));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Plataforma de IA da nstech',
+    template: 'splash',
+    prev: false,
+    next: false,
+    hero: {
+      title: 'A central de IA da nstech',
+      tagline:
+        'Agents, skills, rules e pacotes — catalogados, categorizados e prontos para reutilizar pelo time inteiro.',
+      actions: [
+        { text: 'Explorar catálogo', link: withBase('/catalog/'), variant: 'primary', icon: 'right-arrow' },
+        { text: 'Ver pacotes', link: withBase('/packages/'), variant: 'secondary' },
+      ],
+    },
+  }}
+>
+  <section class="nst-home">
+    <ul class="nst-stats">
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.agent}</span>
+        <span class="nst-stat__label">Agents</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.skill}</span>
+        <span class="nst-stat__label">Skills</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.rule}</span>
+        <span class="nst-stat__label">Rules</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.package}</span>
+        <span class="nst-stat__label">Pacotes</span>
+      </li>
+    </ul>
+
+    <section class="nst-block">
+      <h2 class="nst-section-title">Navegue por categoria</h2>
+      <p class="nst-block__hint">Filtre o catálogo por domínio com um clique.</p>
+      <div class="nst-cat-list">
+        {activeCategories.map((c) => <CategoryBadge slug={c.slug} link />)}
+      </div>
+    </section>
+
+    <section class="nst-block">
+      <h2 class="nst-section-title">Pacotes em destaque</h2>
+      <p class="nst-block__hint">Bundles coesos que podem reunir skills e agents.</p>
+      <div class="nst-grid">
+        {packages.map((pkg) => <PackageCard pkg={pkg} />)}
+      </div>
+    </section>
+
+    <section class="nst-block">
+      <h2 class="nst-section-title">Como funciona</h2>
+      <p class="nst-block__hint">
+        Cada artefato é um arquivo Markdown versionado, classificado por <strong>tipo</strong>
+        (agent, skill, rule) e enriquecido com <strong>categorias</strong> no frontmatter. Artefatos
+        relacionados se agrupam em <strong>pacotes</strong> — inclusive misturando skills e agents.
+        Use a busca global (no topo) para encontrar por conteúdo, ou leia o
+        <a href={withBase('/guides/contribution/')}>guia de contribuição</a> para adicionar o seu.
+      </p>
+    </section>
+  </section>
+</StarlightPage>

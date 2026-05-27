@@ -1,0 +1,52 @@
+name: Deploy site to GitHub Pages
+
+on:
+  # Publica a cada push na main que toque no site ou no conteúdo que ele lê.
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'agents/**'
+      - 'skills/**'
+      - 'rules/**'
+      - 'packages/**'
+      - 'taxonomy.yaml'
+      - '.github/workflows/deploy.yml'
+  # Permite disparar manualmente pela aba Actions.
+  workflow_dispatch:
+
+# Permissões mínimas exigidas pelo deploy do Pages via OIDC.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Garante um único deploy por vez; não cancela um deploy em andamento.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build com Astro
+        uses: withastro/action@v3
+        with:
+          # O projeto Astro vive em site/; o build lê taxonomy.yaml e as pastas
+          # de artefatos da raiz do repo (incluídas pelo checkout completo).
+          path: ./site
+          node-version: 20
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy para o GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

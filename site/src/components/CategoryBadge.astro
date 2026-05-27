@@ -1,0 +1,24 @@
+---
+import { getCategory } from '../lib/categories';
+import { withBase } from '../lib/href';
+
+interface Props {
+  slug: string;
+  /** quando true, vira link para o catálogo filtrado por essa categoria */
+  link?: boolean;
+}
+
+const { slug, link = false } = Astro.props;
+const cat = getCategory(slug);
+const href = withBase(`/catalog/?category=${encodeURIComponent(slug)}`);
+const Tag = link ? 'a' : 'span';
+---
+
+<Tag
+  class="nst-badge"
+  style={`--nst-badge-color: ${cat.color}`}
+  {...link ? { href } : {}}
+  title={cat.description}
+>
+  {cat.label}
+</Tag>
