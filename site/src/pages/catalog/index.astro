@@ -1,15 +1,25 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getCollection } from 'astro:content';
-import { getAllArtifacts, TYPE_LABEL } from '../../lib/artifacts';
+import { getAllArtifacts } from '../../lib/artifacts';
+import { getAllMcpServers, validateMcpReferences } from '../../lib/mcp';
 import { categories } from '../../lib/categories';
 import { tools } from '../../lib/tools';
 import ArtifactCard from '../../components/ArtifactCard.astro';
+import McpCard from '../../components/McpCard.astro';
 
 const artifacts = await getAllArtifacts();
 const packages = await getCollection('packages');
+const mcpServers = await getAllMcpServers();
 
-const usedCategorySlugs = new Set(artifacts.flatMap((a) => a.categories));
+// Vínculos de dependência: o build falha se um artefato/pacote referenciar um MCP inexistente.
+const pkgMcp = packages.map((p) => ({ slug: p.id.split('/')[0], mcp: p.data.mcp ?? [] }));
+validateMcpReferences(artifacts, pkgMcp, mcpServers);
+
+const usedCategorySlugs = new Set([
+  ...artifacts.flatMap((a) => a.categories),
+  ...mcpServers.flatMap((s) => s.categories),
+]);
 const catOptions = categories.filter((c) => usedCategorySlugs.has(c.slug));
 const usedToolSlugs = new Set(artifacts.flatMap((a) => a.tools));
 const toolOptions = tools.filter((t) => usedToolSlugs.has(t.slug));
@@ -17,7 +27,13 @@ const pkgOptions = packages.map((p) => ({
   slug: p.id.split('/')[0],
   title: p.data.title,
 }));
-const types = ['agent', 'skill', 'rule'] as const;
+const typeButtons = [
+  { type: 'agent', label: 'Agent' },
+  { type: 'skill', label: 'Skill' },
+  { type: 'rule', label: 'Rule' },
+  { type: 'mcp', label: 'MCP' },
+];
+const totalItems = artifacts.length + mcpServers.length;
 ---
 
 <StarlightPage
@@ -27,8 +43,8 @@ const types = ['agent', 'skill', 'rule'] as const;
   }}
 >
   <p>
-    {artifacts.length} artefatos. Filtre por tipo, categoria ou pacote — ou busque por texto.
-    (A busca global, no topo, procura dentro do conteúdo de cada artefato.)
+    {totalItems} itens (agents, skills, rules e MCPs). Filtre por tipo, categoria, ferramenta
+    ou pacote — ou busque por texto. (A busca global, no topo, procura dentro do conteúdo.)
   </p>
 
   <div class="nst-filterbar" id="filterbar">
@@ -37,9 +53,9 @@ const types = ['agent', 'skill', 'rule'] as const;
       <div class="nst-segmented" id="type-filter">
         <button class="nst-chip-btn" data-type="all" aria-pressed="true">Todos</button>
         {
-          types.map((t) => (
-            <button class="nst-chip-btn" data-type={t} aria-pressed="false">
-              {TYPE_LABEL[t]}
+          typeButtons.map((t) => (
+            <button class="nst-chip-btn" data-type={t.type} aria-pressed="false">
+              {t.label}
             </button>
           ))
         }
@@ -85,10 +101,11 @@ const types = ['agent', 'skill', 'rule'] as const;
 
   <div class="nst-grid" id="catalog-grid">
     {artifacts.map((a) => <ArtifactCard artifact={a} />)}
+    {mcpServers.map((s) => <McpCard server={s} />)}
   </div>
 
   <p class="nst-empty is-hidden" id="empty-state">
-    Nenhum artefato corresponde aos filtros selecionados.
+    Nenhum item corresponde aos filtros selecionados.
   </p>
 </StarlightPage>
 
@@ -136,7 +153,7 @@ const types = ['agent', 'skill', 'rule'] as const;
       card.classList.toggle('is-hidden', !ok);
       if (ok) visible++;
     }
-    countEl.textContent = `${visible} de ${cards.length} artefatos`;
+    countEl.textContent = `${visible} de ${cards.length} itens`;
     emptyEl.classList.toggle('is-hidden', visible !== 0);
     grid!.classList.toggle('is-hidden', visible === 0);
   }

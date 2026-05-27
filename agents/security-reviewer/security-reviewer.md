@@ -9,8 +9,6 @@ status: active
 tags: [appsec, threat-modeling, review]
 ---
 
-# Security Reviewer
-
 > **Agents decide. Skills execute.** Este agente avalia riscos e recomenda — não aplica correções.
 
 ## Role & Identity

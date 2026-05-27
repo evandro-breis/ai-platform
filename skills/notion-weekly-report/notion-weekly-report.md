@@ -4,13 +4,12 @@ description: Gera um relatório semanal a partir das pendências concluídas e d
 type: skill
 categories: [notion, productivity, documentation]
 tools: [claude]
+mcp: [notion]
 owner: productivity-guild
 status: active
 package: notion-work-management
 tags: [notion, report, status]
 ---
-
-# Notion Weekly Report
 
 Generate a period report from Notion work items.
 

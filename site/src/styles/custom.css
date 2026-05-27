@@ -228,6 +228,7 @@ header .social-icons::after {
 .nst-type--skill { color: #3da4ff; }
 .nst-type--rule  { color: #ffb020; }
 .nst-type--package { color: var(--nst-orange-bright); }
+.nst-type--mcp { color: #9d7bff; }
 
 /* ---------- Badge de categoria ---------- */
 .nst-badge {
@@ -255,6 +256,53 @@ header .social-icons::after {
 /* Ferramenta-alvo: eixo distinto da categoria — marcador quadrado em vez do ponto redondo. */
 .nst-badge--tool::before {
   border-radius: 2px;
+}
+/* Dependência MCP: cor própria e marcador quadrado. */
+.nst-badge--mcp {
+  --nst-badge-color: #9d7bff;
+}
+.nst-badge--mcp::before {
+  border-radius: 2px;
+}
+/* Linha de "MCPs necessários". */
+.nst-mcp-deps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-block: 0.8rem;
+}
+
+/* Parágrafo de abertura das páginas de detalhe (logo abaixo dos badges). */
+.nst-lead {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--sl-color-gray-2);
+  max-width: 72ch;
+  margin-block: 1.1rem 0;
+}
+
+/* Respiro vertical entre as seções de uma página de detalhe. */
+.nst-detail-section {
+  margin-top: 2.6rem;
+}
+.nst-detail-section > .nst-section-title {
+  margin-bottom: 0.9rem;
+}
+
+/* Bloco de fonte crua ("view source") nas páginas de detalhe. */
+.nst-source > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sl-color-gray-2);
+  margin-bottom: 0.8rem;
+}
+.nst-source pre {
+  max-height: 60vh;
+  overflow: auto;
 }
 
 /* ---------- Status ---------- */

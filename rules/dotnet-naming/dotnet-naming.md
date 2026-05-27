@@ -8,8 +8,6 @@ status: active
 tags: [dotnet, csharp, conventions]
 ---
 
-# .NET Naming Conventions
-
 Regras de nomenclatura aplicáveis a todo código C#/.NET da nstech. Reviewers devem fazê-las cumprir.
 
 ## Regras

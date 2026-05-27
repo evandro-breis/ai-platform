@@ -3,6 +3,25 @@ import { docsLoader } from '@astrojs/starlight/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
 import { glob } from 'astro/loaders';
 
+/** Servidor MCP: cadastro em JSON com a config de conexão + metadados de catálogo. */
+const mcpSchema = z.object({
+  title: z.string().optional(),
+  description: z.string(),
+  categories: z.array(z.string()).default([]),
+  transport: z.enum(['stdio', 'http', 'sse']).default('stdio'),
+  // stdio
+  command: z.string().optional(),
+  args: z.array(z.string()).default([]),
+  env: z.record(z.string()).default({}),
+  // http / sse
+  url: z.string().optional(),
+  headers: z.record(z.string()).optional(),
+  homepage: z.string().optional(),
+  owner: z.string().optional(),
+  status: z.enum(['active', 'draft', 'deprecated']).default('active'),
+  tags: z.array(z.string()).default([]),
+});
+
 /**
  * Schema dos artefatos (agents / skills / rules). Tolerante ao formato atual:
  * `title` e `name` são opcionais (o catálogo faz fallback), apenas `description` é obrigatório.
@@ -15,6 +34,7 @@ const artifactSchema = z.object({
   type: z.enum(['agent', 'skill', 'rule']).optional(),
   categories: z.array(z.string()).default([]),
   tools: z.array(z.string()).default([]),
+  mcp: z.array(z.string()).default([]),
   package: z.string().optional(),
   owner: z.string().optional(),
   status: z.enum(['active', 'draft', 'deprecated']).default('active'),
@@ -28,6 +48,7 @@ const packageSchema = z.object({
   description: z.string(),
   categories: z.array(z.string()).default([]),
   tools: z.array(z.string()).default([]),
+  mcp: z.array(z.string()).default([]),
   owner: z.string().optional(),
   status: z.enum(['active', 'draft', 'deprecated']).default('active'),
   version: z.string().optional(),
@@ -55,5 +76,10 @@ export const collections = {
   packages: defineCollection({
     loader: glob({ pattern: '**/*.md', base: '../packages' }),
     schema: packageSchema,
+  }),
+  // Cadastro de servidores MCP, lido dos JSON em mcp/<slug>/server.json na RAIZ.
+  mcp: defineCollection({
+    loader: glob({ pattern: '**/*.json', base: '../mcp' }),
+    schema: mcpSchema,
   }),
 };

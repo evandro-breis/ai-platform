@@ -64,7 +64,7 @@ Artifacts are plain Markdown files organized into **typed folders** (classificat
 ```text
 ai-platform/
   README.md
-  taxonomy.yaml                 # canonical categories (slug, label, color, icon)
+  taxonomy.yaml                 # canonical categories + target tools (slug, label, color, icon)
 
   agents/                       # "who the AI is" — one folder per agent
     platform-architect/platform-architect.md
@@ -80,6 +80,9 @@ ai-platform/
     secure-coding/secure-coding.md
   packages/                     # cohesive bundles (may mix skills + agents)
     notion-work-management/package.md   # manifest listing members
+  mcp/                          # MCP server registry — one folder per server
+    notion/server.json          # connection config + catalog metadata
+    filesystem/server.json
 
   docs/
     contribution.md
@@ -98,6 +101,7 @@ title: Check AI Usage
 description: One clear sentence about what it does.   # required
 categories: [observability, productivity]            # domain — slugs from taxonomy.yaml
 tools: [claude]                                       # target tool — slugs from taxonomy.yaml (optional)
+mcp: [filesystem]                                     # MCP servers this artifact depends on (optional)
 owner: platform-team
 status: active                                        # active | draft | deprecated
 tags: [copilot, telemetry]
@@ -107,6 +111,10 @@ package: notion-work-management                       # optional, if part of a p
 
 The **type** (agent / skill / rule) is inferred from the folder. **Categories** must use slugs defined in
 `taxonomy.yaml`. A **package** manifest (`packages/<slug>/package.md`) lists members by `type/slug` reference.
+
+**MCP servers** are registered under `mcp/<slug>/server.json` (the standard `mcpServers` connection config plus
+catalog metadata). Artifacts and packages declare dependencies via `mcp: [<slug>]`; the site build **fails** if a
+reference points to a server that isn't registered.
 
 ### Documentation site
 

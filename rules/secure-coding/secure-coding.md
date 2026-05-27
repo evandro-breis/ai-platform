@@ -8,8 +8,6 @@ status: active
 tags: [appsec, owasp, secrets]
 ---
 
-# Secure Coding Baseline
-
 Requisitos mínimos de segurança para qualquer código que chegue à `main`.
 
 ## Regras

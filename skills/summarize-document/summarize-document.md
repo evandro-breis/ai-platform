@@ -4,12 +4,11 @@ description: Resume um documento longo em um sumário estruturado (TL;DR, pontos
 type: skill
 categories: [documentation, productivity]
 tools: [claude]
+mcp: [filesystem]
 owner: platform-team
 status: active
 tags: [summary, documents, nlp]
 ---
-
-# Summarize Document
 
 Produce a faithful, structured summary of a long document.
 

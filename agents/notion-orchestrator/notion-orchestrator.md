@@ -4,13 +4,12 @@ description: Agente que decide como organizar trabalho e conhecimento no Notion 
 type: agent
 categories: [notion, productivity]
 tools: [claude]
+mcp: [notion]
 owner: productivity-guild
 status: active
 package: notion-work-management
 tags: [notion, routing, knowledge]
 ---
-
-# Notion Orchestrator
 
 > **Agents decide. Skills execute.** Este agente decide o destino; as skills do pacote fazem a escrita.
 

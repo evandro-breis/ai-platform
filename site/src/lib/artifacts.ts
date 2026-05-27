@@ -29,6 +29,7 @@ export interface Artifact {
   description: string;
   categories: string[];
   tools: string[];
+  mcp: string[];
   package?: string;
   owner?: string;
   status: string;
@@ -52,6 +53,7 @@ function normalize(
     description: d.description,
     categories: d.categories ?? [],
     tools: d.tools ?? [],
+    mcp: d.mcp ?? [],
     package: d.package,
     owner: d.owner,
     status: d.status ?? 'active',

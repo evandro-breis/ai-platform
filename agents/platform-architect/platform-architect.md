@@ -9,8 +9,6 @@ status: active
 tags: [architecture, ddd, decisions]
 ---
 
-# Platform Architect
-
 > **Agents decide. Skills execute.** Este agente raciocina e recomenda — ele não executa ações.
 
 ## Role & Identity

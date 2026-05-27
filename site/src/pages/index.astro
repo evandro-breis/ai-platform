@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getCollection } from 'astro:content';
 import { getAllArtifacts } from '../lib/artifacts';
+import { getAllMcpServers } from '../lib/mcp';
 import { categories } from '../lib/categories';
 import CategoryBadge from '../components/CategoryBadge.astro';
 import PackageCard from '../components/PackageCard.astro';
@@ -9,12 +10,14 @@ import { withBase } from '../lib/href';
 
 const artifacts = await getAllArtifacts();
 const packages = await getCollection('packages');
+const mcpServers = await getAllMcpServers();
 
 const counts = {
   agent: artifacts.filter((a) => a.type === 'agent').length,
   skill: artifacts.filter((a) => a.type === 'skill').length,
   rule: artifacts.filter((a) => a.type === 'rule').length,
   package: packages.length,
+  mcp: mcpServers.length,
 };
 
 // categorias com pelo menos um artefato, ordenadas por uso
@@ -59,6 +62,10 @@ const activeCategories = categories
       <li class="nst-stat">
         <span class="nst-stat__num">{counts.package}</span>
         <span class="nst-stat__label">Pacotes</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.mcp}</span>
+        <span class="nst-stat__label">MCPs</span>
       </li>
     </ul>
 

@@ -1,0 +1,41 @@
+---
+import type { McpServer } from '../lib/mcp';
+import CategoryBadge from './CategoryBadge.astro';
+
+interface Props {
+  server: McpServer;
+}
+
+const { server } = Astro.props;
+const searchText = [
+  server.title,
+  server.description,
+  server.categories.join(' '),
+  server.tags.join(' '),
+  'mcp',
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<a
+  class="nst-card"
+  href={server.url}
+  data-type="mcp"
+  data-categories={server.categories.join(' ')}
+  data-tools=""
+  data-package=""
+  data-text={searchText}
+>
+  <div class="nst-card__head">
+    <span class="nst-type nst-type--mcp">MCP</span>
+    <span class="nst-status">{server.transport}</span>
+  </div>
+
+  <h3 class="nst-card__title">{server.title}</h3>
+  <p class="nst-card__desc">{server.description}</p>
+
+  <div class="nst-card__foot">
+    {server.categories.map((c) => <CategoryBadge slug={c} />)}
+  </div>
+</a>

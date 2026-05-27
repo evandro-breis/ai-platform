@@ -1,10 +1,11 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { render } from 'astro:content';
 import { getAllArtifacts, TYPE_LABEL, type Artifact } from '../../lib/artifacts';
 import CategoryBadge from '../../components/CategoryBadge.astro';
 import ToolBadge from '../../components/ToolBadge.astro';
+import { getAllMcpServers } from '../../lib/mcp';
 import { withBase } from '../../lib/href';
+import { sourceUrl } from '../../lib/repo';
 
 export async function getStaticPaths() {
   const artifacts = await getAllArtifacts();
@@ -19,8 +20,16 @@ interface Props {
 }
 
 const { artifact } = Astro.props;
-const { Content } = await render(artifact.entry);
 const pkgSlug = artifact.package;
+
+const servers = await getAllMcpServers();
+const mcpDeps = artifact.mcp
+  .map((s) => servers.find((x) => x.slug === s))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+
+// Fonte canônica no Git e conteúdo cru do artefato (não renderizado como prosa).
+const filePath = `${artifact.collection}/${artifact.entry.id}.md`;
+const source = artifact.entry.body ?? '';
 ---
 
 <StarlightPage
@@ -52,7 +61,28 @@ const pkgSlug = artifact.package;
         </span>
       )
     }
+    <span class="nst-meta__owner">
+      <a href={sourceUrl(filePath)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+    </span>
   </div>
 
-  <Content />
+  <p class="nst-lead">{artifact.description}</p>
+
+  {
+    mcpDeps.length > 0 && (
+      <p class="nst-mcp-deps">
+        <strong>MCPs necessários:</strong>
+        {mcpDeps.map((m) => (
+          <a class="nst-badge nst-badge--mcp" href={m.url}>
+            {m.title}
+          </a>
+        ))}
+      </p>
+    )
+  }
+
+  <details class="nst-source nst-detail-section" open>
+    <summary>Conteúdo do artefato (fonte)</summary>
+    <pre><code>{source}</code></pre>
+  </details>
 </StarlightPage>

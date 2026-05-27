@@ -4,13 +4,12 @@ description: Cria uma pendência (tarefa) no database de trabalho do Notion a pa
 type: skill
 categories: [notion, productivity]
 tools: [claude]
+mcp: [notion]
 owner: productivity-guild
 status: active
 package: notion-work-management
 tags: [notion, task, workflow]
 ---
-
-# Notion Create Task
 
 Create a work item ("pendência") in the team's Notion workspace.
 

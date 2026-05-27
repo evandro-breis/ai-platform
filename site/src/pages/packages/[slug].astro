@@ -2,8 +2,10 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { getAllArtifacts, resolveMember, TYPE_LABEL } from '../../lib/artifacts';
+import { getAllMcpServers } from '../../lib/mcp';
 import CategoryBadge from '../../components/CategoryBadge.astro';
 import ToolBadge from '../../components/ToolBadge.astro';
+import { sourceUrl } from '../../lib/repo';
 
 export async function getStaticPaths() {
   const packages = await getCollection('packages');
@@ -22,6 +24,13 @@ const { Content } = await render(pkg);
 const artifacts = await getAllArtifacts();
 const members = pkg.data.members
   .map((ref) => resolveMember(ref, artifacts))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+
+// MCPs necessários ao bundle = declarados no pacote ∪ exigidos por cada artefato membro.
+const servers = await getAllMcpServers();
+const mcpSlugs = [...new Set([...pkg.data.mcp, ...members.flatMap((m) => m.mcp)])];
+const mcpDeps = mcpSlugs
+  .map((s) => servers.find((x) => x.slug === s))
   .filter((m): m is NonNullable<typeof m> => Boolean(m));
 ---
 
@@ -43,23 +52,49 @@ const members = pkg.data.members
         </span>
       )
     }
+    <span class="nst-meta__owner">
+      <a href={sourceUrl(`packages/${pkg.id}.md`)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+    </span>
   </div>
 
-  <h2 class="nst-section-title">Artefatos do pacote</h2>
-  <div class="nst-grid">
-    {
-      members.map((m) => (
-        <a class="nst-card" href={m.url}>
-          <div class="nst-card__head">
-            <span class={`nst-type nst-type--${m.type}`}>{TYPE_LABEL[m.type]}</span>
-          </div>
-          <h3 class="nst-card__title">{m.title}</h3>
-          <p class="nst-card__desc">{m.description}</p>
-        </a>
-      ))
-    }
-  </div>
+  <p class="nst-lead">{pkg.data.description}</p>
 
-  <h2 class="nst-section-title">Sobre o pacote</h2>
-  <Content />
+  <section class="nst-detail-section">
+    <h2 class="nst-section-title">Artefatos do pacote</h2>
+    <div class="nst-grid">
+      {
+        members.map((m) => (
+          <a class="nst-card" href={m.url}>
+            <div class="nst-card__head">
+              <span class={`nst-type nst-type--${m.type}`}>{TYPE_LABEL[m.type]}</span>
+            </div>
+            <h3 class="nst-card__title">{m.title}</h3>
+            <p class="nst-card__desc">{m.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    mcpDeps.length > 0 && (
+      <section class="nst-detail-section">
+        <h2 class="nst-section-title">MCPs necessários</h2>
+        <p class="nst-block__hint">
+          Servidores MCP exigidos pelo bundle (somando o que cada artefato precisa).
+        </p>
+        <p class="nst-mcp-deps">
+          {mcpDeps.map((m) => (
+            <a class="nst-badge nst-badge--mcp" href={m.url}>
+              {m.title}
+            </a>
+          ))}
+        </p>
+      </section>
+    )
+  }
+
+  <section class="nst-detail-section">
+    <Content />
+  </section>
 </StarlightPage>

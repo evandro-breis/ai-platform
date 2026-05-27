@@ -1,0 +1,12 @@
+{
+  "title": "Filesystem",
+  "description": "Servidor MCP de sistema de arquivos — acesso de leitura a diretórios autorizados para ingestão de documentos e telemetria.",
+  "categories": ["productivity", "observability"],
+  "transport": "stdio",
+  "command": "npx",
+  "args": ["-y", "@modelcontextprotocol/server-filesystem", "${WORKSPACE_DIR}"],
+  "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+  "owner": "platform-team",
+  "status": "active",
+  "tags": ["files", "ingestion"]
+}

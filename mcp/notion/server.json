@@ -1,0 +1,15 @@
+{
+  "title": "Notion",
+  "description": "Servidor MCP do Notion — leitura e escrita de páginas, databases e comentários no workspace.",
+  "categories": ["notion", "productivity"],
+  "transport": "stdio",
+  "command": "npx",
+  "args": ["-y", "@notionhq/notion-mcp-server"],
+  "env": {
+    "NOTION_TOKEN": "${NOTION_TOKEN}"
+  },
+  "homepage": "https://github.com/makenotion/notion-mcp-server",
+  "owner": "productivity-guild",
+  "status": "active",
+  "tags": ["notion", "knowledge"]
+}

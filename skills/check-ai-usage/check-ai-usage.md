@@ -5,12 +5,11 @@ description: Audita a atividade do GitHub Copilot e do Cursor a partir de arquiv
 type: skill
 categories: [observability, productivity]
 tools: [claude]
+mcp: [filesystem]
 owner: platform-team
 status: active
 tags: [copilot, cursor, telemetry, adoption]
 ---
-
-# AI Usage Check
 
 Check AI tool usage by analyzing exported telemetry files from GitHub Copilot and Cursor.
 

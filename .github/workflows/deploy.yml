@@ -10,6 +10,7 @@ on:
       - 'skills/**'
       - 'rules/**'
       - 'packages/**'
+      - 'mcp/**'
       - 'taxonomy.yaml'
       - '.github/workflows/deploy.yml'
   # Permite disparar manualmente pela aba Actions.

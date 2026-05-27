@@ -23,6 +23,7 @@ Contribuições devem ser **claras**, **revisáveis** e **conceitualmente corret
 | Skill | `skills/<slug>/<slug>.md` | Uma capacidade, entradas/saídas, exemplos |
 | Rule | `rules/<slug>/<slug>.md` | Regras de engenharia que reviewers fazem cumprir |
 | Pacote | `packages/<slug>/package.md` | Manifesto que reúne artefatos (skills + agents) |
+| MCP | `mcp/<slug>/server.json` | Servidor MCP: config de conexão + metadados de catálogo |
 
 ## Frontmatter de metadados
 
@@ -34,6 +35,7 @@ title: Nome legível do artefato
 description: Uma frase clara sobre o que ele faz.   # obrigatório
 categories: [productivity, security]                 # domínio — slugs de taxonomy.yaml
 tools: [claude]                                       # ferramenta-alvo — slugs de taxonomy.yaml (opcional)
+mcp: [notion]                                         # servidores MCP dos quais depende (opcional)
 owner: nome-do-time
 status: active                                        # active | draft | deprecated
 tags: [opcional, para, busca]
@@ -55,12 +57,33 @@ title: Notion Work Management
 description: Conjunto coeso para gestão de trabalho no Notion.
 categories: [productivity, notion]
 tools: [claude]
+mcp: [notion]
 members:
   - agent/notion-orchestrator
   - skill/notion-create-task
   - skill/notion-weekly-report
 ---
 ```
+
+## Servidores MCP
+
+Cada servidor MCP é cadastrado em `mcp/<slug>/server.json` — a config de conexão padrão (`mcpServers`)
+acrescida de metadados de catálogo (`description`, `categories`). Artefatos e pacotes declaram dependência
+via o campo `mcp: [<slug>]`. O **build falha** se um vínculo apontar para um MCP que não existe no cadastro.
+
+```json
+{
+  "title": "Notion",
+  "description": "Servidor MCP do Notion — páginas, databases e comentários.",
+  "categories": ["notion", "productivity"],
+  "transport": "stdio",
+  "command": "npx",
+  "args": ["-y", "@notionhq/notion-mcp-server"],
+  "env": { "NOTION_TOKEN": "${NOTION_TOKEN}" }
+}
+```
+
+Para transporte `http`/`sse`, use `url` (e `headers`) no lugar de `command`/`args`/`env`.
 
 ## Barra de qualidade
 
