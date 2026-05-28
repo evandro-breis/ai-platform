@@ -1,159 +1,47 @@
-# Contribution Guide
+# Contribuição
 
-This guide explains how to contribute **Agents** and **Skills** to this repository.
+Como adicionar Agents, Skills, Rules, Pacotes e MCPs ao registro.
 
-The primary goal is to keep contributions:
-- Clear
-- Reviewable
-- Conceptually correct
+Contribuições devem ser **claras**, **revisáveis** e **conceitualmente corretas**. O build do site valida o frontmatter antes de publicar — slug de categoria/tool/MCP inexistente derruba o build.
 
----
+## Onde colocar cada artefato
 
-## General Rules
+| Tipo | Caminho |
+|------|---------|
+| Agent | `agents/<slug>/<slug>.md` |
+| Skill | `skills/<slug>/<slug>.md` |
+| Rule | `rules/<slug>/<slug>.md` |
+| Pacote | `packages/<slug>/package.md` |
+| MCP | `mcp/<slug>/server.json` |
 
-Applies to all contributions:
+O **tipo** é inferido pela pasta. O `<slug>` é o ID do artefato — use kebab-case, sem acentos.
 
-- One concern per pull request
-- Prefer examples over explanations
-- No secrets, tokens, or credentials
-- Keep changes scoped and intentional
-- Markdown is the authoritative source
+## Frontmatter
 
----
+O **schema canônico** vive em [`site/src/content.config.ts`](../site/src/content.config.ts) (Zod). Mudanças no schema partem de lá; este guia não duplica a lista de campos para evitar drift.
 
-## Contributing an Agent
+Exemplo real, copiável: [`skills/check-ai-usage/check-ai-usage.md`](../skills/check-ai-usage/check-ai-usage.md).
 
-### What Agents Are For
-Agents define:
-- Role and identity
-- Reasoning style
-- Behavioral boundaries
-- Refusal conditions
+`categories` e `tools` referenciam slugs do [`taxonomy.yaml`](../taxonomy.yaml) — dois eixos independentes (domínio × ferramenta-alvo).
 
-Agents answer:
-> “How should the AI think and respond?”
+## Pacotes e MCPs
 
----
+- Pacote (`packages/<slug>/package.md`) lista membros pelo par `tipo/slug` — ex.: `agent/notion-orchestrator`.
+- Artefatos e pacotes declaram dependências MCP via `mcp: [<slug>]`. O slug precisa existir em `mcp/<slug>/server.json`.
 
-### What Agents Must Include
+Exemplos vivos: [pacote `notion-work-management`](../packages/notion-work-management/package.md) e [MCP `notion`](../mcp/notion/server.json).
 
-- Role description
-- Behavioral rules
-- Constraints (Do / Don’t)
-- Refusal scenarios
-- Examples (good and bad)
+## Regras gerais
 
----
+- Uma preocupação por pull request.
+- Sem segredos, tokens ou credenciais — use `${VAR}` no `env` do MCP.
+- Prefira exemplos a explicações longas.
+- Mudança de comportamento de agent/skill exige revisão; mudança silenciosa não passa.
 
-### What Agents Must NOT Include
+## Antes de abrir o PR
 
-❌ Tool usage  
-❌ API calls  
-❌ Schemas  
-❌ Deterministic execution logic  
+```bash
+npm run build
+```
 
-If it performs an action, it does not belong in an agent.
-
----
-
-### Agent Review Checklist
-
-- [ ] Clear role definition
-- [ ] Explicit behavior and constraints
-- [ ] Refusal behavior documented
-- [ ] Examples included
-- [ ] No execution logic present
-
----
-
-## Contributing a Skill
-
-### What Skills Are For
-Skills define:
-- A single capability
-- Expected inputs and outputs
-- Reusable behavior
-
-Skills answer:
-> “What can the AI do?”
-
----
-
-### Required Files
-
-Every skill must include:
-- A Markdown file describing the skill
-
-Optional:
-- A `.yml` file defining structured contracts
-
----
-
-### Skill Markdown Requirements
-
-The Markdown file must include:
-- Purpose
-- Inputs
-- Outputs
-- Constraints
-- Examples
-
-This file is the **source of truth**.
-
----
-
-### Skill YAML Rules (Optional)
-
-If a `.yml` file is included, it may contain:
-- Input/output schemas
-- Limits and constraints
-- Structured metadata
-
-It must NOT contain:
-- Persona
-- Tone
-- Behavioral instructions
-- Reasoning logic
-
-If it reads like a prompt, it does not belong in YAML.
-
----
-
-### Skill Review Checklist
-
-- [ ] Single responsibility
-- [ ] Markdown file is complete
-- [ ] Examples included
-- [ ] YAML (if present) is purely structural
-- [ ] No agent-like behavior included
-
----
-
-## Pull Request Expectations
-
-Each PR should clearly state:
-- What is being added or changed
-- Why the change is needed
-- Whether behavior changes
-
-Breaking changes must be explicitly called out.
-
----
-
-## Quality Bar
-
-- Agents remain opinionated
-- Skills remain neutral
-- No mixing of concerns
-- Prefer explicit over implicit behavior
-
----
-
-## Final Notes
-
-This repository favors:
-- Human understanding
-- Review-driven governance
-- Gradual evolution
-
-Automation, schemas, and enforcement can be added later without changing these rules.
+O build valida frontmatter, taxonomia e referências de MCP. Se passar local, passa no CI.

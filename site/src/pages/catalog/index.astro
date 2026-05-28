@@ -3,6 +3,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getCollection } from 'astro:content';
 import { getAllArtifacts } from '../../lib/artifacts';
 import { getAllMcpServers, validateMcpReferences } from '../../lib/mcp';
+import { validateTaxonomyReferences } from '../../lib/validation';
 import { categories } from '../../lib/categories';
 import { tools } from '../../lib/tools';
 import ArtifactCard from '../../components/ArtifactCard.astro';
@@ -12,9 +13,16 @@ const artifacts = await getAllArtifacts();
 const packages = await getCollection('packages');
 const mcpServers = await getAllMcpServers();
 
-// Vínculos de dependência: o build falha se um artefato/pacote referenciar um MCP inexistente.
-const pkgMcp = packages.map((p) => ({ slug: p.id.split('/')[0], mcp: p.data.mcp ?? [] }));
-validateMcpReferences(artifacts, pkgMcp, mcpServers);
+const pkgRefs = packages.map((p) => ({
+  slug: p.id,
+  categories: p.data.categories ?? [],
+  tools: p.data.tools ?? [],
+  mcp: p.data.mcp ?? [],
+}));
+
+// Vínculos de dependência: o build falha se houver slug inválido (MCP ou taxonomia).
+validateMcpReferences(artifacts, pkgRefs, mcpServers);
+validateTaxonomyReferences(artifacts, mcpServers, pkgRefs);
 
 const usedCategorySlugs = new Set([
   ...artifacts.flatMap((a) => a.categories),
@@ -24,7 +32,7 @@ const catOptions = categories.filter((c) => usedCategorySlugs.has(c.slug));
 const usedToolSlugs = new Set(artifacts.flatMap((a) => a.tools));
 const toolOptions = tools.filter((t) => usedToolSlugs.has(t.slug));
 const pkgOptions = packages.map((p) => ({
-  slug: p.id.split('/')[0],
+  slug: p.id,
   title: p.data.title,
 }));
 const typeButtons = [
@@ -44,7 +52,7 @@ const totalItems = artifacts.length + mcpServers.length;
 >
   <p>
     {totalItems} itens (agents, skills, rules e MCPs). Filtre por tipo, categoria, ferramenta
-    ou pacote — ou busque por texto. (A busca global, no topo, procura dentro do conteúdo.)
+    ou pacote — ou busque por texto.
   </p>
 
   <div class="nst-filterbar" id="filterbar">
@@ -124,22 +132,36 @@ const totalItems = artifacts.length + mcpServers.length;
 
   const state = { type: 'all', category: '', tool: '', package: '', text: '' };
 
-  // pré-seleção via querystring (?category=... / ?tool=... vindo dos badges)
-  const params = new URLSearchParams(location.search);
-  if (params.get('category')) {
-    state.category = params.get('category')!;
+  // Sincronização bidirecional com a URL: filtros compartilháveis por link.
+  function readFromUrl(): void {
+    const p = new URLSearchParams(location.search);
+    state.type = p.get('type') ?? 'all';
+    state.category = p.get('category') ?? '';
+    state.tool = p.get('tool') ?? '';
+    state.package = p.get('package') ?? '';
+    state.text = p.get('q') ?? '';
     categorySel.value = state.category;
-  }
-  if (params.get('tool')) {
-    state.tool = params.get('tool')!;
     toolSel.value = state.tool;
-  }
-  if (params.get('package')) {
-    state.package = params.get('package')!;
     packageSel.value = state.package;
+    search.value = state.text;
+    typeButtons.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.type === state.type)),
+    );
   }
 
-  function apply() {
+  function writeToUrl(): void {
+    const p = new URLSearchParams();
+    if (state.type !== 'all') p.set('type', state.type);
+    if (state.category) p.set('category', state.category);
+    if (state.tool) p.set('tool', state.tool);
+    if (state.package) p.set('package', state.package);
+    if (state.text) p.set('q', state.text);
+    const qs = p.toString();
+    const url = qs ? `${location.pathname}?${qs}` : location.pathname;
+    history.replaceState(null, '', url);
+  }
+
+  function apply(): void {
     let visible = 0;
     for (const card of cards) {
       const cats = (card.dataset.categories ?? '').split(' ');
@@ -149,21 +171,20 @@ const totalItems = artifacts.length + mcpServers.length;
         (state.category === '' || cats.includes(state.category)) &&
         (state.tool === '' || tls.includes(state.tool)) &&
         (state.package === '' || card.dataset.package === state.package) &&
-        (state.text === '' || (card.dataset.text ?? '').includes(state.text));
+        (state.text === '' || (card.dataset.text ?? '').includes(state.text.toLowerCase()));
       card.classList.toggle('is-hidden', !ok);
       if (ok) visible++;
     }
     countEl.textContent = `${visible} de ${cards.length} itens`;
     emptyEl.classList.toggle('is-hidden', visible !== 0);
     grid!.classList.toggle('is-hidden', visible === 0);
+    writeToUrl();
   }
 
   typeButtons.forEach((btn) =>
     btn.addEventListener('click', () => {
       state.type = btn.dataset.type ?? 'all';
-      typeButtons.forEach((b) =>
-        b.setAttribute('aria-pressed', String(b === btn)),
-      );
+      typeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       apply();
     }),
   );
@@ -180,9 +201,10 @@ const totalItems = artifacts.length + mcpServers.length;
     apply();
   });
   search.addEventListener('input', () => {
-    state.text = search.value.trim().toLowerCase();
+    state.text = search.value.trim();
     apply();
   });
 
+  readFromUrl();
   apply();
 </script>

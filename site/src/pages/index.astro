@@ -7,6 +7,7 @@ import { categories } from '../lib/categories';
 import CategoryBadge from '../components/CategoryBadge.astro';
 import PackageCard from '../components/PackageCard.astro';
 import { withBase } from '../lib/href';
+import { sourceUrl } from '../lib/repo';
 
 const artifacts = await getAllArtifacts();
 const packages = await getCollection('packages');
@@ -92,7 +93,7 @@ const activeCategories = categories
         (agent, skill, rule) e enriquecido com <strong>categorias</strong> no frontmatter. Artefatos
         relacionados se agrupam em <strong>pacotes</strong> — inclusive misturando skills e agents.
         Use a busca global (no topo) para encontrar por conteúdo, ou leia o
-        <a href={withBase('/guides/contribution/')}>guia de contribuição</a> para adicionar o seu.
+        <a href={sourceUrl('docs/contribution.md')}>guia de contribuição</a> para adicionar o seu.
       </p>
     </section>
   </section>

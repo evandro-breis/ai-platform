@@ -21,9 +21,8 @@ export interface Artifact {
   collection: ArtifactCollection;
   /** slug do diretório do artefato, ex.: "check-ai-usage" */
   slug: string;
-  /** id da entrada na coleção, ex.: "check-ai-usage/check-ai-usage" */
-  id: string;
-  /** rota da página de detalhe, ex.: "/catalog/skill/check-ai-usage" */
+  /** caminho do arquivo-fonte relativo ao repo, ex.: "skills/check-ai-usage/check-ai-usage.md" */
+  filePath: string;
   url: string;
   title: string;
   description: string;
@@ -41,13 +40,14 @@ function normalize(
   type: ArtifactType,
   entry: CollectionEntry<ArtifactCollection>,
 ): Artifact {
-  const slug = entry.id.split('/')[0];
+  const slug = entry.id;
   const d = entry.data;
+  const collection = TYPE_TO_COLLECTION[type];
   return {
     type,
-    collection: TYPE_TO_COLLECTION[type],
+    collection,
     slug,
-    id: entry.id,
+    filePath: `${collection}/${slug}/${slug}.md`,
     url: withBase(`/catalog/${type}/${slug}`),
     title: d.title ?? d.name ?? slug,
     description: d.description,

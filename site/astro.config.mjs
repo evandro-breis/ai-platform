@@ -2,27 +2,22 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-// https://astro.build/config
+// URLs do site e do repositório-fonte. Defaults apontam para o ambiente de produção.
+// Para testar em um fork, exporte PUBLIC_SITE_URL / PUBLIC_SITE_BASE / PUBLIC_REPO_URL.
+const SITE = process.env.PUBLIC_SITE_URL ?? 'https://nstechhub.github.io';
+const BASE = process.env.PUBLIC_SITE_BASE ?? '/ai-platform';
+const REPO = process.env.PUBLIC_REPO_URL ?? 'https://github.com/nstechhub/ai-platform';
+
 export default defineConfig({
-  // Project page do GitHub Pages.
-  // TESTE: repo evandro-breis/ai-platform → https://evandro-breis.github.io/ai-platform/
-  // Para produção, trocar `site` de volta para 'https://nstechhub.github.io'.
-  site: 'https://evandro-breis.github.io',
-  base: '/ai-platform',
+  site: SITE,
+  base: BASE,
   integrations: [
     starlight({
       title: 'nstech · AI Platform',
       tagline: 'Agents, Skills, Rules & Packages',
       description:
         'Registro interno de artefatos de IA da nstech — categorizados, empacotados e pesquisáveis.',
-      social: [
-        {
-          icon: 'github',
-          label: 'GitHub',
-          // TESTE: repo do deploy de validação. Para produção, voltar para 'https://github.com/nstechhub/ai-platform'.
-          href: 'https://github.com/evandro-breis/ai-platform',
-        },
-      ],
+      social: [{ icon: 'github', label: 'GitHub', href: REPO }],
       customCss: [
         '@fontsource-variable/inter',
         '@fontsource-variable/space-grotesk',
@@ -41,14 +36,12 @@ export default defineConfig({
         { label: 'Início', link: '/' },
         { label: 'Catálogo', link: '/catalog/' },
         { label: 'Pacotes', link: '/packages/' },
-        {
-          label: 'Guias',
-          items: [
-            { label: 'Governança', link: '/guides/governance/' },
-            { label: 'Contribuição', link: '/guides/contribution/' },
-          ],
-        },
       ],
     }),
   ],
+  vite: {
+    define: {
+      'import.meta.env.PUBLIC_REPO_URL': JSON.stringify(REPO),
+    },
+  },
 });

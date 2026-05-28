@@ -5,7 +5,7 @@ import CategoryBadge from '../../components/CategoryBadge.astro';
 import ToolBadge from '../../components/ToolBadge.astro';
 import { getAllMcpServers } from '../../lib/mcp';
 import { withBase } from '../../lib/href';
-import { sourceUrl } from '../../lib/repo';
+import { sourceUrl, editUrl } from '../../lib/repo';
 
 export async function getStaticPaths() {
   const artifacts = await getAllArtifacts();
@@ -27,8 +27,6 @@ const mcpDeps = artifact.mcp
   .map((s) => servers.find((x) => x.slug === s))
   .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
-// Fonte canônica no Git e conteúdo cru do artefato (não renderizado como prosa).
-const filePath = `${artifact.collection}/${artifact.entry.id}.md`;
 const source = artifact.entry.body ?? '';
 ---
 
@@ -62,7 +60,10 @@ const source = artifact.entry.body ?? '';
       )
     }
     <span class="nst-meta__owner">
-      <a href={sourceUrl(filePath)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+      <a href={sourceUrl(artifact.filePath)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+    </span>
+    <span class="nst-meta__owner">
+      <a href={editUrl(artifact.filePath)} target="_blank" rel="noreferrer">Editar ↗</a>
     </span>
   </div>
 

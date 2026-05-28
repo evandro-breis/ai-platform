@@ -1,0 +1,11 @@
+{
+  "name": "nstech-ai-platform",
+  "private": true,
+  "description": "Registro interno de Agents, Skills, Rules, Pacotes e MCPs da nstech.",
+  "scripts": {
+    "dev": "npm --prefix site run dev",
+    "build": "npm --prefix site run build",
+    "preview": "npm --prefix site run preview",
+    "install:site": "npm --prefix site install"
+  }
+}

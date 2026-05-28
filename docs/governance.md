@@ -1,118 +1,26 @@
-# Governance
+# Governança
 
-This document defines how **AI Agents** and **AI Skills** are governed in this repository.
+Princípios e ciclo de vida dos artefatos do registro.
 
-The goal of governance is to ensure:
-- Conceptual clarity
-- Consistent quality
-- Safe evolution
-- Clear ownership
+Governança leve, conduzida por revisão humana.
 
-Governance is intentionally lightweight and human-driven.
+## Princípios
 
----
+1. **Agents decidem, Skills executam.** Agents carregam persona, raciocínio e limites; Skills carregam capacidades concretas.
+2. **Markdown é a fonte da verdade.** O site só renderiza o que está versionado.
+3. **Clareza acima de esperteza.** Prefira a forma óbvia.
+4. **Revisão humana antes de automação.** Validação automática (build) cobre forma; intenção cabe ao reviewer.
 
-## Core Principles
+## Propriedade
 
-1. **Agents decide, Skills execute**
-2. **Markdown is the source of truth**
-3. **Clarity over cleverness**
-4. **Human review before automation**
+Todo artefato tem um **dono** — pessoa ou time responsável pela revisão e manutenção. Registre em `owner` no frontmatter.
 
----
+## Depreciação
 
-## Definitions
+- Marque `status: deprecated` no frontmatter e explique o motivo + substituto no corpo.
+- Remoção exige aviso prévio em PR separado.
+- Mudança silenciosa de comportamento não é permitida — vire `status: draft` enquanto reformula.
 
-### Agents
-Agents define:
-- Who the AI is
-- How it reasons
-- How it behaves
-- When it must refuse
+## Aplicação
 
-Agents represent **organizational behavior** and **decision-making style**.
-
-Agents:
-- Live in `agents/`
-- Are defined exclusively in `.md`
-- Do not execute actions
-- Do not call tools
-
----
-
-### Skills
-Skills define:
-- What the AI can do
-- A single, reusable capability
-- Expected inputs and outputs
-
-Skills represent **capabilities**, not personas.
-
-Skills:
-- Live in `skills/`
-- Must include a `.md` file
-- May optionally include a `.yml` file for structured contracts
-- Do not contain tone, persona, or reasoning rules
-
----
-
-## Ownership
-
-Every Agent and Skill must have a **clear owner**, defined implicitly by:
-- Folder ownership
-- Review responsibility
-- Domain knowledge
-
-Ownership ensures:
-- Accountability
-- Consistency
-- Long-term maintainability
-
----
-
-## Change Impact Levels
-
-| Change Type | Impact |
-|-----------|--------|
-| Typo / wording clarification | Low |
-| New example | Low |
-| New skill | Medium |
-| Skill behavior change | High |
-| Agent behavior change | High |
-
-Higher-impact changes require more careful review.
-
----
-
-## Deprecation Policy
-
-### Agents
-- Must be clearly marked as deprecated in the Markdown file
-- Should explain why and what replaces them (if applicable)
-- Silent behavior changes are not allowed
-
-### Skills
-- Deprecated skills must remain documented
-- A successor skill should be suggested when possible
-- Removal requires prior notice
-
----
-
-## Conflict Resolution
-
-When disagreement occurs:
-1. Favor conceptual correctness
-2. Prefer least surprising behavior
-3. Defer to domain ownership
-4. Document decisions clearly
-
----
-
-## Enforcement
-
-At this stage:
-- Governance is enforced by **human review**
-- There is no automated validation
-- Reviewers are expected to enforce these rules manually
-
-Automation may be added later without changing these principles.
+A governança é aplicada por **revisão de PR**. O build cobre integridade estrutural (schema, taxonomia, refs MCP); o resto é leitura humana.

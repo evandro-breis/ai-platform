@@ -5,12 +5,12 @@ import { getAllArtifacts, resolveMember, TYPE_LABEL } from '../../lib/artifacts'
 import { getAllMcpServers } from '../../lib/mcp';
 import CategoryBadge from '../../components/CategoryBadge.astro';
 import ToolBadge from '../../components/ToolBadge.astro';
-import { sourceUrl } from '../../lib/repo';
+import { sourceUrl, editUrl } from '../../lib/repo';
 
 export async function getStaticPaths() {
   const packages = await getCollection('packages');
   return packages.map((pkg) => ({
-    params: { slug: pkg.id.split('/')[0] },
+    params: { slug: pkg.id },
     props: { pkg },
   }));
 }
@@ -32,6 +32,8 @@ const mcpSlugs = [...new Set([...pkg.data.mcp, ...members.flatMap((m) => m.mcp)]
 const mcpDeps = mcpSlugs
   .map((s) => servers.find((x) => x.slug === s))
   .filter((m): m is NonNullable<typeof m> => Boolean(m));
+
+const filePath = `packages/${pkg.id}/package.md`;
 ---
 
 <StarlightPage
@@ -53,7 +55,10 @@ const mcpDeps = mcpSlugs
       )
     }
     <span class="nst-meta__owner">
-      <a href={sourceUrl(`packages/${pkg.id}.md`)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+      <a href={sourceUrl(filePath)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+    </span>
+    <span class="nst-meta__owner">
+      <a href={editUrl(filePath)} target="_blank" rel="noreferrer">Editar ↗</a>
     </span>
   </div>
 

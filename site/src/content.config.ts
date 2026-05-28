@@ -56,30 +56,36 @@ const packageSchema = z.object({
   tags: z.array(z.string()).default([]),
 });
 
+// Cada artefato vive em <colecao>/<slug>/<arquivo>. O id da coleção é o slug
+// (nome do diretório pai), independente do nome do arquivo. Isso mantém a URL
+// estável (`/catalog/skill/<slug>`) e evita ids redundantes como `slug/slug`.
+const slugFromParentDir = ({ entry }: { entry: string }) =>
+  entry.split(/[\\/]/)[0];
+
 export const collections = {
   // Páginas narrativas do site (guias). Coleção padrão do Starlight.
   docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
 
   // Registro de artefatos lido das pastas tipadas na RAIZ do repositório.
   agents: defineCollection({
-    loader: glob({ pattern: '**/*.md', base: '../agents' }),
+    loader: glob({ pattern: '*/*.md', base: '../agents', generateId: slugFromParentDir }),
     schema: artifactSchema,
   }),
   skills: defineCollection({
-    loader: glob({ pattern: '**/*.md', base: '../skills' }),
+    loader: glob({ pattern: '*/*.md', base: '../skills', generateId: slugFromParentDir }),
     schema: artifactSchema,
   }),
   rules: defineCollection({
-    loader: glob({ pattern: '**/*.md', base: '../rules' }),
+    loader: glob({ pattern: '*/*.md', base: '../rules', generateId: slugFromParentDir }),
     schema: artifactSchema,
   }),
   packages: defineCollection({
-    loader: glob({ pattern: '**/*.md', base: '../packages' }),
+    loader: glob({ pattern: '*/*.md', base: '../packages', generateId: slugFromParentDir }),
     schema: packageSchema,
   }),
   // Cadastro de servidores MCP, lido dos JSON em mcp/<slug>/server.json na RAIZ.
   mcp: defineCollection({
-    loader: glob({ pattern: '**/*.json', base: '../mcp' }),
+    loader: glob({ pattern: '*/*.json', base: '../mcp', generateId: slugFromParentDir }),
     schema: mcpSchema,
   }),
 };

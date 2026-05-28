@@ -6,13 +6,13 @@ import { getAllMcpServers, dependentsOf, type McpServer } from '../../../lib/mcp
 import CategoryBadge from '../../../components/CategoryBadge.astro';
 import ArtifactCard from '../../../components/ArtifactCard.astro';
 import { withBase } from '../../../lib/href';
-import { sourceUrl } from '../../../lib/repo';
+import { sourceUrl, editUrl } from '../../../lib/repo';
 
 export async function getStaticPaths() {
   const servers = await getAllMcpServers();
   const artifacts = await getAllArtifacts();
   const packages = (await getCollection('packages')).map((p) => ({
-    slug: p.id.split('/')[0],
+    slug: p.id,
     title: p.data.title,
     mcp: p.data.mcp ?? [],
   }));
@@ -78,7 +78,10 @@ const hasDependents = dependents.artifacts.length > 0 || dependents.packages.len
       )
     }
     <span class="nst-meta__owner">
-      <a href={sourceUrl(`mcp/${server.entry.id}.json`)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+      <a href={sourceUrl(server.filePath)} target="_blank" rel="noreferrer">Abrir no Git ↗</a>
+    </span>
+    <span class="nst-meta__owner">
+      <a href={editUrl(server.filePath)} target="_blank" rel="noreferrer">Editar ↗</a>
     </span>
   </div>
 

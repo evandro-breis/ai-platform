@@ -5,8 +5,8 @@ import type { Artifact } from './artifacts';
 export interface McpServer {
   /** slug do diretório, ex.: "notion" */
   slug: string;
-  id: string;
-  /** rota de detalhe, ex.: "/catalog/mcp/notion" */
+  /** caminho do arquivo-fonte relativo ao repo, ex.: "mcp/notion/server.json" */
+  filePath: string;
   url: string;
   title: string;
   description: string;
@@ -25,11 +25,11 @@ export interface McpServer {
 }
 
 function normalize(entry: CollectionEntry<'mcp'>): McpServer {
-  const slug = entry.id.split('/')[0];
+  const slug = entry.id;
   const d = entry.data;
   return {
     slug,
-    id: entry.id,
+    filePath: `mcp/${slug}/server.json`,
     url: withBase(`/catalog/mcp/${slug}`),
     title: d.title ?? slug,
     description: d.description,
