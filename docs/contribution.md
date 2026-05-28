@@ -1,159 +1,75 @@
 # Contribution Guide
 
-This guide explains how to contribute **Agents** and **Skills** to this repository.
+How to add Agents, Skills, Rules, Packages and MCPs to the registry.
 
-The primary goal is to keep contributions:
-- Clear
-- Reviewable
-- Conceptually correct
+Contributions should be **clear**, **reviewable** and **conceptually correct**. The site build validates the frontmatter before publishing — a nonexistent category/tool/MCP slug breaks the build.
 
----
+## Where each artifact goes
 
-## General Rules
+| Type | Path |
+|------|------|
+| Agent | `agents/<slug>/<slug>.md` |
+| Skill | `skills/<slug>/<slug>.md` |
+| Rule | `rules/<slug>/<slug>.md` |
+| Package | `packages/<slug>/package.md` |
+| MCP | `mcp/<slug>/server.json` |
 
-Applies to all contributions:
+The **type** is inferred from the folder. The `<slug>` is the artifact's ID — use kebab-case, no accents.
 
-- One concern per pull request
-- Prefer examples over explanations
-- No secrets, tokens, or credentials
-- Keep changes scoped and intentional
-- Markdown is the authoritative source
+## Agents vs Skills
 
----
+This distinction is the heart of the registry:
 
-## Contributing an Agent
+- An **Agent** answers *"how should the AI think and respond?"* — role, reasoning style, behavioral boundaries, refusal conditions. It must **not** contain tool usage, API calls, schemas or deterministic execution logic. If it performs an action, it does not belong in an agent.
+- A **Skill** answers *"what can the AI do?"* — a single capability with expected inputs and outputs. It must **not** contain persona, tone or reasoning rules.
 
-### What Agents Are For
-Agents define:
-- Role and identity
-- Reasoning style
-- Behavioral boundaries
-- Refusal conditions
+## Frontmatter
 
-Agents answer:
-> “How should the AI think and respond?”
+The **canonical schema** lives in [`site/src/content.config.ts`](../site/src/content.config.ts) (Zod). Schema changes start there; this guide does not duplicate the field list, to avoid drift.
 
----
+Real, copyable example: [`skills/check-ai-usage/check-ai-usage.md`](../skills/check-ai-usage/check-ai-usage.md).
 
-### What Agents Must Include
+`categories` and `tools` reference slugs from [`taxonomy.yaml`](../taxonomy.yaml) — two independent axes (domain × target tool).
 
-- Role description
-- Behavioral rules
-- Constraints (Do / Don’t)
-- Refusal scenarios
-- Examples (good and bad)
+## Packages and MCPs
 
----
+A **package** (`packages/<slug>/package.md`) lists its members by the `type/slug` pair, e.g.:
 
-### What Agents Must NOT Include
+```yaml
+members:
+  - agent/<agent-slug>
+  - skill/<skill-slug>
+```
 
-❌ Tool usage  
-❌ API calls  
-❌ Schemas  
-❌ Deterministic execution logic  
+Artifacts and packages declare MCP dependencies via `mcp: [<slug>]`. The slug must exist as `mcp/<slug>/server.json`. Never put secrets in a `server.json` — use `${VAR}` placeholders in `env`.
 
-If it performs an action, it does not belong in an agent.
+## General rules
 
----
+- One concern per pull request.
+- No secrets, tokens or credentials.
+- Prefer examples over long explanations.
+- Markdown is the authoritative source.
+- An agent/skill behavior change requires review; silent changes do not pass.
 
-### Agent Review Checklist
+## Review checklist
 
+**Agent**
 - [ ] Clear role definition
-- [ ] Explicit behavior and constraints
+- [ ] Explicit behavior and constraints (Do / Don't)
 - [ ] Refusal behavior documented
 - [ ] Examples included
 - [ ] No execution logic present
 
----
-
-## Contributing a Skill
-
-### What Skills Are For
-Skills define:
-- A single capability
-- Expected inputs and outputs
-- Reusable behavior
-
-Skills answer:
-> “What can the AI do?”
-
----
-
-### Required Files
-
-Every skill must include:
-- A Markdown file describing the skill
-
-Optional:
-- A `.yml` file defining structured contracts
-
----
-
-### Skill Markdown Requirements
-
-The Markdown file must include:
-- Purpose
-- Inputs
-- Outputs
-- Constraints
-- Examples
-
-This file is the **source of truth**.
-
----
-
-### Skill YAML Rules (Optional)
-
-If a `.yml` file is included, it may contain:
-- Input/output schemas
-- Limits and constraints
-- Structured metadata
-
-It must NOT contain:
-- Persona
-- Tone
-- Behavioral instructions
-- Reasoning logic
-
-If it reads like a prompt, it does not belong in YAML.
-
----
-
-### Skill Review Checklist
-
+**Skill**
 - [ ] Single responsibility
-- [ ] Markdown file is complete
+- [ ] Purpose, inputs, outputs and constraints documented
 - [ ] Examples included
-- [ ] YAML (if present) is purely structural
-- [ ] No agent-like behavior included
+- [ ] No agent-like behavior (persona/tone/reasoning)
 
----
+## Before opening the PR
 
-## Pull Request Expectations
+```bash
+npm run build
+```
 
-Each PR should clearly state:
-- What is being added or changed
-- Why the change is needed
-- Whether behavior changes
-
-Breaking changes must be explicitly called out.
-
----
-
-## Quality Bar
-
-- Agents remain opinionated
-- Skills remain neutral
-- No mixing of concerns
-- Prefer explicit over implicit behavior
-
----
-
-## Final Notes
-
-This repository favors:
-- Human understanding
-- Review-driven governance
-- Gradual evolution
-
-Automation, schemas, and enforcement can be added later without changing these rules.
+The build validates frontmatter, taxonomy and MCP references. If it passes locally, it passes in CI.

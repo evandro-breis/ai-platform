@@ -1,0 +1,486 @@
+/* ============================================================
+   nstech · AI Platform — theme (vibrant orange over black/white)
+   Overrides Starlight's variables and adds showcase components.
+   ============================================================ */
+
+:root {
+  --nst-orange: #ff6a00;
+  --nst-orange-bright: #ff8a3d;
+  --nst-orange-deep: #e25400;
+  --nst-ink: #0a0a0b;
+  --nst-ink-2: #131316;
+  --nst-ink-3: #1c1c20;
+
+  /* Typography: display grotesk for headings, Inter for body */
+  --sl-font: 'Inter Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --nst-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+
+  /* Starlight's orange accent (links, buttons, focus) */
+  --sl-color-accent-low: #3a1a00;
+  --sl-color-accent: #ff6a00;
+  --sl-color-accent-high: #ffc6a1;
+  --sl-color-text-accent: #ff8a3d;
+}
+
+/* Dark theme = primary experience (deep black) */
+:root[data-theme='dark'] {
+  --sl-color-bg: var(--nst-ink);
+  --sl-color-bg-nav: rgba(11, 11, 12, 0.85);
+  --sl-color-bg-sidebar: #0e0e10;
+  --sl-color-hairline-shade: #26262b;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #ffe2cc;
+  --sl-color-accent: #e25400;
+  --sl-color-accent-high: #7a2e00;
+  --sl-color-text-accent: #d24a00;
+}
+
+/* ---------- Display typography ---------- */
+.site-title,
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.hero h1,
+.nst-section-title,
+.nst-card__title,
+.nst-stat__num {
+  font-family: var(--nst-display);
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Ambient: subtle orange glow in the background ---------- */
+:root[data-theme='dark'] body {
+  background:
+    radial-gradient(60rem 32rem at 18% -8%, color-mix(in srgb, var(--nst-orange) 13%, transparent), transparent 60%),
+    radial-gradient(48rem 28rem at 100% 0%, color-mix(in srgb, var(--nst-orange-deep) 9%, transparent), transparent 55%),
+    var(--nst-ink);
+  background-attachment: fixed;
+}
+
+/* Top bar with a SINGLE orange hairline.
+   Important: scope to `header.header` (the outer <header>). There is also an
+   inner <div class="header"> that must NOT get the border — otherwise two lines appear. */
+:root {
+  --sl-nav-height: 4rem;
+}
+header.header {
+  border-bottom: 1px solid color-mix(in srgb, var(--nst-orange) 35%, transparent);
+  backdrop-filter: blur(8px);
+  padding-top: 0.6rem;
+}
+/* No theme selector: removes the phantom divider Starlight draws
+   to the right of the social icons (the "little bar" next to GitHub). */
+header .social-icons::after {
+  display: none !important;
+}
+
+.site-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Hero (home page / splash) ---------- */
+/* The splash template applies a huge vertical padding (~117px). We compact it
+   to reduce the gap between header → title and title → content. */
+.hero {
+  position: relative;
+  padding-block: 3rem 1.75rem;
+}
+/* Diffuse orange glow behind the title */
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -6rem;
+  inset-inline-start: -4rem;
+  width: 38rem;
+  max-width: 80%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--nst-orange) 38%, transparent), transparent 62%);
+  filter: blur(60px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.hero h1 {
+  background: linear-gradient(100deg, #fff 28%, var(--nst-orange-bright) 72%, var(--nst-orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 6vw, 4.25rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+:root[data-theme='light'] .hero h1 {
+  background: linear-gradient(100deg, var(--nst-ink) 35%, var(--nst-orange-deep) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hero .tagline {
+  max-width: 42ch;
+}
+
+/* ---------- Grids ---------- */
+.nst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Artifact card ---------- */
+.nst-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid color-mix(in srgb, var(--sl-color-gray-5) 70%, transparent);
+  border-radius: 16px;
+  background:
+    radial-gradient(28rem 12rem at 0% 0%, color-mix(in srgb, var(--sl-color-accent) 9%, transparent), transparent 70%),
+    color-mix(in srgb, var(--nst-ink-2) 88%, transparent);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  overflow: hidden;
+}
+
+/* Gradient border that lights up on hover (mask technique) */
+.nst-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--nst-orange) 75%, transparent), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.nst-card:hover {
+  transform: translateY(-4px);
+  border-color: transparent;
+  box-shadow: 0 16px 40px -16px color-mix(in srgb, var(--nst-orange) 55%, transparent);
+}
+
+.nst-card:hover::after {
+  opacity: 1;
+}
+
+.nst-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nst-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.nst-card__desc {
+  font-size: 0.88rem;
+  color: var(--sl-color-gray-3);
+  line-height: 1.5;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nst-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+/* ---------- Type chips ---------- */
+.nst-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.nst-type--agent { color: #ff8a3d; }
+.nst-type--skill { color: #3da4ff; }
+.nst-type--rule  { color: #ffb020; }
+.nst-type--package { color: var(--nst-orange-bright); }
+.nst-type--mcp { color: #9d7bff; }
+
+/* ---------- Category badge ---------- */
+.nst-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--nst-badge-color, #888) 16%, transparent);
+  border-color: color-mix(in srgb, var(--nst-badge-color, #888) 45%, transparent);
+  color: var(--nst-badge-color, #ddd);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nst-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nst-badge-color, #888);
+}
+/* Target tool: a distinct axis from category — square marker instead of the round dot. */
+.nst-badge--tool::before {
+  border-radius: 2px;
+}
+/* MCP dependency: its own color and a square marker. */
+.nst-badge--mcp {
+  --nst-badge-color: #9d7bff;
+}
+.nst-badge--mcp::before {
+  border-radius: 2px;
+}
+/* "Required MCPs" row. */
+.nst-mcp-deps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-block: 0.8rem;
+}
+
+/* Opening paragraph of detail pages (right below the badges). */
+.nst-lead {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--sl-color-gray-2);
+  max-width: 72ch;
+  margin-block: 1.1rem 0;
+}
+
+/* Vertical breathing room between sections of a detail page. */
+.nst-detail-section {
+  margin-top: 2.6rem;
+}
+.nst-detail-section > .nst-section-title {
+  margin-bottom: 0.9rem;
+}
+
+/* Raw source block ("view source") on detail pages. */
+.nst-source > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sl-color-gray-2);
+  margin-bottom: 0.8rem;
+}
+.nst-source pre {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+/* ---------- Status ---------- */
+.nst-status {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sl-color-gray-3);
+}
+.nst-status--deprecated { color: #ff5470; }
+.nst-status--draft { color: #ffb020; }
+
+/* ---------- Filter bar ---------- */
+.nst-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.4rem;
+  align-items: flex-end;
+  padding: 1rem 1.1rem;
+  margin-block: 1.2rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 14px;
+  background: var(--sl-color-bg-sidebar, var(--nst-ink-2));
+}
+.nst-filter-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.nst-filter-group > label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sl-color-gray-3);
+}
+.nst-segmented { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
+.nst-chip-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--sl-color-gray-5);
+  background: transparent;
+  color: var(--sl-color-text);
+  transition: all 0.15s ease;
+}
+.nst-chip-btn[aria-pressed='true'] {
+  background: var(--nst-orange);
+  border-color: var(--nst-orange);
+  color: #1a0d00;
+}
+.nst-filterbar select,
+.nst-filterbar input[type='search'] {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--sl-color-gray-5);
+  background: var(--sl-color-bg);
+  color: var(--sl-color-text);
+  min-width: 180px;
+}
+.nst-filterbar input[type='search'] { min-width: 220px; }
+
+.nst-result-count {
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-3);
+  margin-bottom: 0.5rem;
+}
+.nst-empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--sl-color-gray-3);
+  border: 1px dashed var(--sl-color-gray-5);
+  border-radius: 14px;
+}
+.is-hidden { display: none !important; }
+
+/* ---------- Stats / counters ---------- */
+.nst-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-block: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Home layout ---------- */
+.nst-home {
+  display: flex;
+  flex-direction: column;
+}
+.nst-block {
+  margin-top: 3.25rem;
+}
+.nst-block__hint {
+  margin-top: 0.35rem;
+  margin-bottom: 1.1rem;
+  color: var(--sl-color-gray-3);
+  font-size: 0.95rem;
+}
+.nst-cat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.nst-stat {
+  position: relative;
+  text-align: center;
+  padding: 1.4rem 1rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--sl-color-gray-5) 70%, transparent);
+  background:
+    radial-gradient(20rem 8rem at 50% 0%, color-mix(in srgb, var(--nst-orange) 10%, transparent), transparent 70%),
+    color-mix(in srgb, var(--nst-ink-2) 85%, transparent);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.nst-stat::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 22%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--nst-orange), transparent);
+  opacity: 0.7;
+}
+.nst-stat:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--nst-orange) 45%, transparent);
+}
+.nst-stat__num {
+  display: block;
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff, var(--nst-orange-bright));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nst-stat__label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sl-color-gray-3);
+}
+
+/* ---------- Metadata panel (detail) ---------- */
+.nst-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-left: 3px solid var(--nst-orange);
+  border-radius: 12px;
+  background: var(--sl-color-bg-sidebar, var(--nst-ink-2));
+}
+.nst-meta__owner { font-size: 0.8rem; color: var(--sl-color-gray-3); }
+.nst-meta__owner strong { color: var(--sl-color-text); }
+
+/* ---------- Section heading ---------- */
+.nst-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+/* The spacing between the title and its content is provided by .nst-block__hint;
+   when there is no hint, .nst-grid/.nst-cat-list provides the breathing room. */
+.nst-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--nst-orange) 50%, transparent), transparent);
+}

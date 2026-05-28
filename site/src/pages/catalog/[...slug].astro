@@ -1,0 +1,89 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getAllArtifacts, TYPE_LABEL, type Artifact } from '../../lib/artifacts';
+import CategoryBadge from '../../components/CategoryBadge.astro';
+import ToolBadge from '../../components/ToolBadge.astro';
+import { getAllMcpServers } from '../../lib/mcp';
+import { withBase } from '../../lib/href';
+import { sourceUrl, editUrl } from '../../lib/repo';
+
+export async function getStaticPaths() {
+  const artifacts = await getAllArtifacts();
+  return artifacts.map((artifact) => ({
+    params: { slug: `${artifact.type}/${artifact.slug}` },
+    props: { artifact },
+  }));
+}
+
+interface Props {
+  artifact: Artifact;
+}
+
+const { artifact } = Astro.props;
+const pkgSlug = artifact.package;
+
+const servers = await getAllMcpServers();
+const mcpDeps = artifact.mcp
+  .map((s) => servers.find((x) => x.slug === s))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+
+const source = artifact.entry.body ?? '';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: artifact.title,
+    description: artifact.description,
+  }}
+>
+  <div class="nst-meta">
+    <span class={`nst-type nst-type--${artifact.type}`}>{TYPE_LABEL[artifact.type]}</span>
+    {artifact.categories.map((c) => <CategoryBadge slug={c} link />)}
+    {artifact.tools.map((t) => <ToolBadge slug={t} link />)}
+    {
+      artifact.status !== 'active' && (
+        <span class={`nst-status nst-status--${artifact.status}`}>{artifact.status}</span>
+      )
+    }
+    {
+      pkgSlug && (
+        <span class="nst-meta__owner">
+          Package: <a href={withBase(`/packages/${pkgSlug}/`)}>{pkgSlug}</a>
+        </span>
+      )
+    }
+    {
+      artifact.owner && (
+        <span class="nst-meta__owner">
+          Owner: <strong>{artifact.owner}</strong>
+        </span>
+      )
+    }
+    <span class="nst-meta__owner">
+      <a href={sourceUrl(artifact.filePath)} target="_blank" rel="noreferrer">Open in Git ↗</a>
+    </span>
+    <span class="nst-meta__owner">
+      <a href={editUrl(artifact.filePath)} target="_blank" rel="noreferrer">Edit ↗</a>
+    </span>
+  </div>
+
+  <p class="nst-lead">{artifact.description}</p>
+
+  {
+    mcpDeps.length > 0 && (
+      <p class="nst-mcp-deps">
+        <strong>Required MCPs:</strong>
+        {mcpDeps.map((m) => (
+          <a class="nst-badge nst-badge--mcp" href={m.url}>
+            {m.title}
+          </a>
+        ))}
+      </p>
+    )
+  }
+
+  <details class="nst-source nst-detail-section" open>
+    <summary>Artifact content (source)</summary>
+    <pre><code>{source}</code></pre>
+  </details>
+</StarlightPage>

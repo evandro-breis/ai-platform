@@ -1,0 +1,123 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import { getAllArtifacts, type Artifact } from '../../../lib/artifacts';
+import { getAllMcpServers, dependentsOf, type McpServer } from '../../../lib/mcp';
+import CategoryBadge from '../../../components/CategoryBadge.astro';
+import ArtifactCard from '../../../components/ArtifactCard.astro';
+import { withBase } from '../../../lib/href';
+import { sourceUrl, editUrl } from '../../../lib/repo';
+
+export async function getStaticPaths() {
+  const servers = await getAllMcpServers();
+  const artifacts = await getAllArtifacts();
+  const packages = (await getCollection('packages')).map((p) => ({
+    slug: p.id,
+    title: p.data.title,
+    mcp: p.data.mcp ?? [],
+  }));
+
+  return servers.map((server) => ({
+    params: { slug: server.slug },
+    props: { server, dependents: dependentsOf(server.slug, artifacts, packages) },
+  }));
+}
+
+interface Props {
+  server: McpServer;
+  dependents: { artifacts: Artifact[]; packages: { slug: string; title: string }[] };
+}
+
+const { server, dependents } = Astro.props;
+
+// Snippet ready to paste into an MCP client (mcpServers format).
+const config =
+  server.transport === 'stdio'
+    ? {
+        command: server.command,
+        args: server.args,
+        ...(Object.keys(server.env).length ? { env: server.env } : {}),
+      }
+    : {
+        type: server.transport,
+        url: server.connectionUrl,
+        ...(server.headers ? { headers: server.headers } : {}),
+      };
+const snippet = JSON.stringify({ mcpServers: { [server.slug]: config } }, null, 2);
+
+const hasDependents = dependents.artifacts.length > 0 || dependents.packages.length > 0;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: server.title,
+    description: server.description,
+  }}
+>
+  <div class="nst-meta">
+    <span class="nst-type nst-type--mcp">MCP</span>
+    <span class="nst-meta__owner">transport: <strong>{server.transport}</strong></span>
+    {server.categories.map((c) => <CategoryBadge slug={c} link />)}
+    {
+      server.status !== 'active' && (
+        <span class={`nst-status nst-status--${server.status}`}>{server.status}</span>
+      )
+    }
+    {
+      server.owner && (
+        <span class="nst-meta__owner">
+          Owner: <strong>{server.owner}</strong>
+        </span>
+      )
+    }
+    {
+      server.homepage && (
+        <span class="nst-meta__owner">
+          <a href={server.homepage} target="_blank" rel="noreferrer">Repository ↗</a>
+        </span>
+      )
+    }
+    <span class="nst-meta__owner">
+      <a href={sourceUrl(server.filePath)} target="_blank" rel="noreferrer">Open in Git ↗</a>
+    </span>
+    <span class="nst-meta__owner">
+      <a href={editUrl(server.filePath)} target="_blank" rel="noreferrer">Edit ↗</a>
+    </span>
+  </div>
+
+  <p class="nst-lead">{server.description}</p>
+
+  <section class="nst-detail-section">
+    <h2 class="nst-section-title">Configuration</h2>
+    <p class="nst-block__hint">Paste into your MCP client.</p>
+    <pre><code>{snippet}</code></pre>
+  </section>
+
+  <section class="nst-detail-section">
+  <h2 class="nst-section-title">Used by</h2>
+  {
+    hasDependents ? (
+      <>
+        {dependents.artifacts.length > 0 && (
+          <div class="nst-grid">
+            {dependents.artifacts.map((a) => (
+              <ArtifactCard artifact={a} />
+            ))}
+          </div>
+        )}
+        {dependents.packages.length > 0 && (
+          <ul>
+            {dependents.packages.map((p) => (
+              <li>
+                Package: <a href={withBase(`/packages/${p.slug}/`)}>{p.title}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </>
+    ) : (
+      <p class="nst-block__hint">No artifact or package depends on this MCP yet.</p>
+    )
+  }
+  </section>
+</StarlightPage>

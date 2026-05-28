@@ -1,0 +1,210 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import { getAllArtifacts } from '../../lib/artifacts';
+import { getAllMcpServers, validateMcpReferences } from '../../lib/mcp';
+import { validateTaxonomyReferences } from '../../lib/validation';
+import { categories } from '../../lib/categories';
+import { tools } from '../../lib/tools';
+import ArtifactCard from '../../components/ArtifactCard.astro';
+import McpCard from '../../components/McpCard.astro';
+
+const artifacts = await getAllArtifacts();
+const packages = await getCollection('packages');
+const mcpServers = await getAllMcpServers();
+
+const pkgRefs = packages.map((p) => ({
+  slug: p.id,
+  categories: p.data.categories ?? [],
+  tools: p.data.tools ?? [],
+  mcp: p.data.mcp ?? [],
+}));
+
+// Dependency links: the build fails if there is an invalid slug (MCP or taxonomy).
+validateMcpReferences(artifacts, pkgRefs, mcpServers);
+validateTaxonomyReferences(artifacts, mcpServers, pkgRefs);
+
+const usedCategorySlugs = new Set([
+  ...artifacts.flatMap((a) => a.categories),
+  ...mcpServers.flatMap((s) => s.categories),
+]);
+const catOptions = categories.filter((c) => usedCategorySlugs.has(c.slug));
+const usedToolSlugs = new Set(artifacts.flatMap((a) => a.tools));
+const toolOptions = tools.filter((t) => usedToolSlugs.has(t.slug));
+const pkgOptions = packages.map((p) => ({
+  slug: p.id,
+  title: p.data.title,
+}));
+const typeButtons = [
+  { type: 'agent', label: 'Agent' },
+  { type: 'skill', label: 'Skill' },
+  { type: 'rule', label: 'Rule' },
+  { type: 'mcp', label: 'MCP' },
+];
+const totalItems = artifacts.length + mcpServers.length;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Catalog',
+    description: 'Explore, filter and search all of nstech\'s AI artifacts.',
+  }}
+>
+  <p>
+    {totalItems} items (agents, skills, rules and MCPs). Filter by type, category, tool
+    or package — or search by text.
+  </p>
+
+  <div class="nst-filterbar" id="filterbar">
+    <div class="nst-filter-group">
+      <label>Type</label>
+      <div class="nst-segmented" id="type-filter">
+        <button class="nst-chip-btn" data-type="all" aria-pressed="true">All</button>
+        {
+          typeButtons.map((t) => (
+            <button class="nst-chip-btn" data-type={t.type} aria-pressed="false">
+              {t.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="nst-filter-group">
+      <label for="category-filter">Category</label>
+      <select id="category-filter">
+        <option value="">All</option>
+        {catOptions.map((c) => <option value={c.slug}>{c.label}</option>)}
+      </select>
+    </div>
+
+    <div class="nst-filter-group">
+      <label for="tool-filter">Tool</label>
+      <select id="tool-filter">
+        <option value="">All</option>
+        {toolOptions.map((t) => <option value={t.slug}>{t.label}</option>)}
+      </select>
+    </div>
+
+    <div class="nst-filter-group">
+      <label for="package-filter">Package</label>
+      <select id="package-filter">
+        <option value="">All</option>
+        {pkgOptions.map((p) => <option value={p.slug}>{p.title}</option>)}
+      </select>
+    </div>
+
+    <div class="nst-filter-group" style="flex:1;">
+      <label for="search-filter">Search</label>
+      <input
+        type="search"
+        id="search-filter"
+        placeholder="name, description, tag…"
+        autocomplete="off"
+      />
+    </div>
+  </div>
+
+  <p class="nst-result-count" id="result-count"></p>
+
+  <div class="nst-grid" id="catalog-grid">
+    {artifacts.map((a) => <ArtifactCard artifact={a} />)}
+    {mcpServers.map((s) => <McpCard server={s} />)}
+  </div>
+
+  <p class="nst-empty is-hidden" id="empty-state">
+    No items match the selected filters.
+  </p>
+</StarlightPage>
+
+<script>
+  const grid = document.getElementById('catalog-grid');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#catalog-grid .nst-card'));
+  const typeButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('#type-filter .nst-chip-btn'),
+  );
+  const categorySel = document.getElementById('category-filter') as HTMLSelectElement;
+  const toolSel = document.getElementById('tool-filter') as HTMLSelectElement;
+  const packageSel = document.getElementById('package-filter') as HTMLSelectElement;
+  const search = document.getElementById('search-filter') as HTMLInputElement;
+  const countEl = document.getElementById('result-count')!;
+  const emptyEl = document.getElementById('empty-state')!;
+
+  const state = { type: 'all', category: '', tool: '', package: '', text: '' };
+
+  // Two-way sync with the URL: filters shareable via link.
+  function readFromUrl(): void {
+    const p = new URLSearchParams(location.search);
+    state.type = p.get('type') ?? 'all';
+    state.category = p.get('category') ?? '';
+    state.tool = p.get('tool') ?? '';
+    state.package = p.get('package') ?? '';
+    state.text = p.get('q') ?? '';
+    categorySel.value = state.category;
+    toolSel.value = state.tool;
+    packageSel.value = state.package;
+    search.value = state.text;
+    typeButtons.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.type === state.type)),
+    );
+  }
+
+  function writeToUrl(): void {
+    const p = new URLSearchParams();
+    if (state.type !== 'all') p.set('type', state.type);
+    if (state.category) p.set('category', state.category);
+    if (state.tool) p.set('tool', state.tool);
+    if (state.package) p.set('package', state.package);
+    if (state.text) p.set('q', state.text);
+    const qs = p.toString();
+    const url = qs ? `${location.pathname}?${qs}` : location.pathname;
+    history.replaceState(null, '', url);
+  }
+
+  function apply(): void {
+    let visible = 0;
+    for (const card of cards) {
+      const cats = (card.dataset.categories ?? '').split(' ');
+      const tls = (card.dataset.tools ?? '').split(' ');
+      const ok =
+        (state.type === 'all' || card.dataset.type === state.type) &&
+        (state.category === '' || cats.includes(state.category)) &&
+        (state.tool === '' || tls.includes(state.tool)) &&
+        (state.package === '' || card.dataset.package === state.package) &&
+        (state.text === '' || (card.dataset.text ?? '').includes(state.text.toLowerCase()));
+      card.classList.toggle('is-hidden', !ok);
+      if (ok) visible++;
+    }
+    countEl.textContent = `${visible} of ${cards.length} items`;
+    emptyEl.classList.toggle('is-hidden', visible !== 0);
+    grid!.classList.toggle('is-hidden', visible === 0);
+    writeToUrl();
+  }
+
+  typeButtons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      state.type = btn.dataset.type ?? 'all';
+      typeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      apply();
+    }),
+  );
+  categorySel.addEventListener('change', () => {
+    state.category = categorySel.value;
+    apply();
+  });
+  toolSel.addEventListener('change', () => {
+    state.tool = toolSel.value;
+    apply();
+  });
+  packageSel.addEventListener('change', () => {
+    state.package = packageSel.value;
+    apply();
+  });
+  search.addEventListener('input', () => {
+    state.text = search.value.trim();
+    apply();
+  });
+
+  readFromUrl();
+  apply();
+</script>

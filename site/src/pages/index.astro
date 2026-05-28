@@ -1,0 +1,100 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import { getAllArtifacts } from '../lib/artifacts';
+import { getAllMcpServers } from '../lib/mcp';
+import { categories } from '../lib/categories';
+import CategoryBadge from '../components/CategoryBadge.astro';
+import PackageCard from '../components/PackageCard.astro';
+import { withBase } from '../lib/href';
+import { sourceUrl } from '../lib/repo';
+
+const artifacts = await getAllArtifacts();
+const packages = await getCollection('packages');
+const mcpServers = await getAllMcpServers();
+
+const counts = {
+  agent: artifacts.filter((a) => a.type === 'agent').length,
+  skill: artifacts.filter((a) => a.type === 'skill').length,
+  rule: artifacts.filter((a) => a.type === 'rule').length,
+  package: packages.length,
+  mcp: mcpServers.length,
+};
+
+// categories with at least one artifact, ordered by usage
+const usage = new Map<string, number>();
+for (const a of artifacts) for (const c of a.categories) usage.set(c, (usage.get(c) ?? 0) + 1);
+const activeCategories = categories
+  .filter((c) => usage.has(c.slug))
+  .sort((a, b) => (usage.get(b.slug) ?? 0) - (usage.get(a.slug) ?? 0));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'nstech AI Platform',
+    template: 'splash',
+    prev: false,
+    next: false,
+    hero: {
+      title: 'The nstech AI hub',
+      tagline:
+        'Agents, skills, rules and packages — cataloged, categorized and ready to reuse across the whole team.',
+      actions: [
+        { text: 'Explore the catalog', link: withBase('/catalog/'), variant: 'primary', icon: 'right-arrow' },
+        { text: 'View packages', link: withBase('/packages/'), variant: 'secondary' },
+      ],
+    },
+  }}
+>
+  <section class="nst-home">
+    <ul class="nst-stats">
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.agent}</span>
+        <span class="nst-stat__label">Agents</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.skill}</span>
+        <span class="nst-stat__label">Skills</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.rule}</span>
+        <span class="nst-stat__label">Rules</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.package}</span>
+        <span class="nst-stat__label">Packages</span>
+      </li>
+      <li class="nst-stat">
+        <span class="nst-stat__num">{counts.mcp}</span>
+        <span class="nst-stat__label">MCPs</span>
+      </li>
+    </ul>
+
+    <section class="nst-block">
+      <h2 class="nst-section-title">Browse by category</h2>
+      <p class="nst-block__hint">Filter the catalog by domain in one click.</p>
+      <div class="nst-cat-list">
+        {activeCategories.map((c) => <CategoryBadge slug={c.slug} link />)}
+      </div>
+    </section>
+
+    <section class="nst-block">
+      <h2 class="nst-section-title">Featured packages</h2>
+      <p class="nst-block__hint">Cohesive bundles that can group skills and agents.</p>
+      <div class="nst-grid">
+        {packages.map((pkg) => <PackageCard pkg={pkg} />)}
+      </div>
+    </section>
+
+    <section class="nst-block">
+      <h2 class="nst-section-title">How it works</h2>
+      <p class="nst-block__hint">
+        Each artifact is a versioned Markdown file, classified by <strong>type</strong>
+        (agent, skill, rule) and enriched with <strong>categories</strong> in the frontmatter. Related
+        artifacts are grouped into <strong>packages</strong> — even mixing skills and agents.
+        Use the global search (at the top) to find by content, or read the
+        <a href={sourceUrl('docs/contribution.md')}>contribution guide</a> to add your own.
+      </p>
+    </section>
+  </section>
+</StarlightPage>

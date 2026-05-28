@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import CategoryBadge from './CategoryBadge.astro';
+import ToolBadge from './ToolBadge.astro';
+import { withBase } from '../lib/href';
+
+interface Props {
+  pkg: CollectionEntry<'packages'>;
+}
+
+const { pkg } = Astro.props;
+const slug = pkg.id.split('/')[0];
+const memberCount = pkg.data.members.length;
+---
+
+<a class="nst-card" href={withBase(`/packages/${slug}/`)}>
+  <div class="nst-card__head">
+    <span class="nst-type nst-type--package">Package</span>
+    <span class="nst-status">{memberCount} {memberCount === 1 ? 'artifact' : 'artifacts'}</span>
+  </div>
+
+  <h3 class="nst-card__title">{pkg.data.title}</h3>
+  <p class="nst-card__desc">{pkg.data.description}</p>
+
+  <div class="nst-card__foot">
+    {pkg.data.categories.map((c) => <CategoryBadge slug={c} />)}
+    {pkg.data.tools.map((t) => <ToolBadge slug={t} />)}
+  </div>
+</a>

@@ -1,0 +1,81 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { withBase } from './href';
+
+export type ArtifactType = 'agent' | 'skill' | 'rule';
+export type ArtifactCollection = 'agents' | 'skills' | 'rules';
+
+export const TYPE_TO_COLLECTION: Record<ArtifactType, ArtifactCollection> = {
+  agent: 'agents',
+  skill: 'skills',
+  rule: 'rules',
+};
+
+export const TYPE_LABEL: Record<ArtifactType, string> = {
+  agent: 'Agent',
+  skill: 'Skill',
+  rule: 'Rule',
+};
+
+export interface Artifact {
+  type: ArtifactType;
+  collection: ArtifactCollection;
+  /** the artifact directory slug, e.g. "check-ai-usage" */
+  slug: string;
+  /** path of the source file relative to the repo, e.g. "skills/check-ai-usage/check-ai-usage.md" */
+  filePath: string;
+  url: string;
+  title: string;
+  description: string;
+  categories: string[];
+  tools: string[];
+  mcp: string[];
+  package?: string;
+  owner?: string;
+  status: string;
+  tags: string[];
+  entry: CollectionEntry<ArtifactCollection>;
+}
+
+function normalize(
+  type: ArtifactType,
+  entry: CollectionEntry<ArtifactCollection>,
+): Artifact {
+  const slug = entry.id;
+  const d = entry.data;
+  const collection = TYPE_TO_COLLECTION[type];
+  return {
+    type,
+    collection,
+    slug,
+    filePath: `${collection}/${slug}/${slug}.md`,
+    url: withBase(`/catalog/${type}/${slug}`),
+    title: d.title ?? d.name ?? slug,
+    description: d.description,
+    categories: d.categories ?? [],
+    tools: d.tools ?? [],
+    mcp: d.mcp ?? [],
+    package: d.package,
+    owner: d.owner,
+    status: d.status ?? 'active',
+    tags: d.tags ?? [],
+    entry,
+  };
+}
+
+export async function getAllArtifacts(): Promise<Artifact[]> {
+  const all: Artifact[] = [];
+  for (const type of Object.keys(TYPE_TO_COLLECTION) as ArtifactType[]) {
+    const entries = await getCollection(TYPE_TO_COLLECTION[type]);
+    for (const entry of entries) all.push(normalize(type, entry));
+  }
+  return all.sort((a, b) => a.title.localeCompare(b.title, 'en'));
+}
+
+/** Resolves a package member reference ("skill/notion-create-task") to an Artifact. */
+export function resolveMember(
+  ref: string,
+  artifacts: Artifact[],
+): Artifact | undefined {
+  const [type, slug] = ref.split('/');
+  return artifacts.find((a) => a.type === type && a.slug === slug);
+}

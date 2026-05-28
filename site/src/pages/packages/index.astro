@@ -1,0 +1,25 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import PackageCard from '../../components/PackageCard.astro';
+
+const packages = (await getCollection('packages')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title, 'en'),
+);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Packages',
+    description: 'Cohesive bundles of artifacts that solve an end-to-end workflow.',
+  }}
+>
+  <p>
+    A <strong>package</strong> groups artifacts that work together — and can mix
+    <strong>skills and agents</strong> in the same bundle. Categorization also exists at the package level.
+  </p>
+
+  <div class="nst-grid">
+    {packages.map((pkg) => <PackageCard pkg={pkg} />)}
+  </div>
+</StarlightPage>

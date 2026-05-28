@@ -1,0 +1,53 @@
+name: Deploy site to GitHub Pages
+
+on:
+  # Publish on every push to main that touches the site or the content it reads.
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'agents/**'
+      - 'skills/**'
+      - 'rules/**'
+      - 'packages/**'
+      - 'mcp/**'
+      - 'taxonomy.yaml'
+      - '.github/workflows/deploy.yml'
+  # Allows manual triggering from the Actions tab.
+  workflow_dispatch:
+
+# Minimum permissions required by the Pages deploy via OIDC.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Ensures a single deploy at a time; does not cancel an in-progress deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build with Astro
+        uses: withastro/action@v3
+        with:
+          # The Astro project lives in site/; the build reads taxonomy.yaml and the
+          # artifact folders from the repo root (included by the full checkout).
+          path: ./site
+          node-version: 20
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

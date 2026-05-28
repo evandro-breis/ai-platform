@@ -166,3 +166,10 @@ checkpoints/
 *.p12
 secrets.json
 credentials.json
+
+# Astro site (site/) — cache/generated types
+site/.astro/
+
+# Re-include the site source: the generic `lib/` rule above (Python build
+# artifacts) matched site/src/lib/, hiding essential site files.
+!site/src/lib/

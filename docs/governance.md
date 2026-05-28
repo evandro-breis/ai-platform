@@ -1,118 +1,57 @@
 # Governance
 
-This document defines how **AI Agents** and **AI Skills** are governed in this repository.
+This document defines how the artifacts in this registry — **Agents**, **Skills**, **Rules**, **Packages** and **MCPs** — are governed.
 
-The goal of governance is to ensure:
-- Conceptual clarity
-- Consistent quality
-- Safe evolution
-- Clear ownership
-
-Governance is intentionally lightweight and human-driven.
-
----
+Governance is intentionally lightweight and human-driven. Its goal is conceptual clarity, consistent quality, safe evolution and clear ownership.
 
 ## Core Principles
 
-1. **Agents decide, Skills execute**
-2. **Markdown is the source of truth**
-3. **Clarity over cleverness**
-4. **Human review before automation**
-
----
+1. **Agents decide, Skills execute.** Agents carry persona, reasoning and boundaries; Skills carry concrete, single-purpose capabilities.
+2. **Markdown is the source of truth.** The site only renders what is versioned in the repository.
+3. **Clarity over cleverness.** Prefer the obvious form.
+4. **Human review before automation.** Automated validation (the build) covers *form* — schema, taxonomy and MCP references; *intent* is the reviewer's job.
 
 ## Definitions
 
-### Agents
-Agents define:
-- Who the AI is
-- How it reasons
-- How it behaves
-- When it must refuse
+- **Agent** — *who* the AI is and *how* it behaves: identity, reasoning style, boundaries and refusal behavior. An Agent does not execute actions. Lives in `agents/`.
+- **Skill** — *what* the AI can do: a single, reusable capability with clear inputs and outputs. A Skill has no persona or opinions. Lives in `skills/`.
+- **Rule** — a constraint or standard that shapes how Agents and Skills behave (naming, security, style). Lives in `rules/`.
+- **Package** — a manifest that bundles related artifacts (skills + agents) for reuse. Lives in `packages/`.
+- **MCP** — a Model Context Protocol server an artifact can depend on. Lives in `mcp/`.
 
-Agents represent **organizational behavior** and **decision-making style**.
-
-Agents:
-- Live in `agents/`
-- Are defined exclusively in `.md`
-- Do not execute actions
-- Do not call tools
-
----
-
-### Skills
-Skills define:
-- What the AI can do
-- A single, reusable capability
-- Expected inputs and outputs
-
-Skills represent **capabilities**, not personas.
-
-Skills:
-- Live in `skills/`
-- Must include a `.md` file
-- May optionally include a `.yml` file for structured contracts
-- Do not contain tone, persona, or reasoning rules
-
----
+> One-line test: *"Is this deciding **how** to respond, or **doing** something concrete?"* Deciding → Agent. Doing → Skill.
 
 ## Ownership
 
-Every Agent and Skill must have a **clear owner**, defined implicitly by:
-- Folder ownership
-- Review responsibility
-- Domain knowledge
-
-Ownership ensures:
-- Accountability
-- Consistency
-- Long-term maintainability
-
----
+Every artifact has an **owner** — the person or team responsible for review and maintenance. Record it in the `owner` field of the frontmatter. Ownership ensures accountability, consistency and long-term maintainability.
 
 ## Change Impact Levels
 
-| Change Type | Impact |
-|-----------|--------|
+| Change | Impact |
+|--------|--------|
 | Typo / wording clarification | Low |
 | New example | Low |
-| New skill | Medium |
-| Skill behavior change | High |
+| New artifact (agent / skill / rule) | Medium |
+| New package or MCP | Medium |
+| Skill or Rule behavior change | High |
 | Agent behavior change | High |
 
 Higher-impact changes require more careful review.
 
----
+## Deprecation
 
-## Deprecation Policy
-
-### Agents
-- Must be clearly marked as deprecated in the Markdown file
-- Should explain why and what replaces them (if applicable)
-- Silent behavior changes are not allowed
-
-### Skills
-- Deprecated skills must remain documented
-- A successor skill should be suggested when possible
-- Removal requires prior notice
-
----
+- Mark `status: deprecated` in the frontmatter and explain the reason + successor in the body.
+- Removal requires prior notice in a separate PR.
+- Silent behavior change is not allowed — switch to `status: draft` while reworking.
 
 ## Conflict Resolution
 
 When disagreement occurs:
-1. Favor conceptual correctness
-2. Prefer least surprising behavior
-3. Defer to domain ownership
-4. Document decisions clearly
-
----
+1. Favor conceptual correctness.
+2. Prefer the least surprising behavior.
+3. Defer to domain ownership.
+4. Document the decision clearly.
 
 ## Enforcement
 
-At this stage:
-- Governance is enforced by **human review**
-- There is no automated validation
-- Reviewers are expected to enforce these rules manually
-
-Automation may be added later without changing these principles.
+Governance is enforced by **PR review**. The build covers structural integrity (schema, taxonomy, MCP refs); everything else is human reading. Automation may be expanded later without changing these principles.
